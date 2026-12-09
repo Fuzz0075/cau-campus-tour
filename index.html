@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Central Asian University · Campus tour</title>
-<meta name="description" content="Scroll through the Central Asian University campus in Tashkent: six schools, fifteen programs, all taught in English.">
+<meta name="description" content="Scroll through the Central Asian University campus in Tashkent: six schools, eighteen programs, all taught in English.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -242,6 +242,19 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
   footer .wrap{padding-left:0}
   footer .cols{grid-template-columns:1fr 1fr}
 }
+
+/* school names link to their pages on centralasian.uz */
+#chSchools li a{display:inline-flex;align-items:center;gap:8px;transition:color .25s}
+#chSchools li a .go{width:.7em;height:.7em;opacity:0;transform:translate(-4px,4px);transition:opacity .25s,transform .35s var(--ease)}
+#chSchools li a:hover{color:var(--yellow)}
+#chSchools li a:hover .go,#chSchools li a:focus-visible .go{opacity:1;transform:none}
+@media (hover:none){#chSchools li.lit a .go{opacity:.7;transform:none}}
+@media (max-width:1000px){
+  #rNum{display:none}
+  #chNumbers b{font-size:clamp(30px,8.4vw,56px)}
+  #chNumbers b small{font-size:.5em;margin-left:1px}
+}
+@media (max-width:1000px) and (max-height:760px){#chHero .explore{display:none}}
 </style>
 </head>
 <body>
@@ -309,20 +322,20 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
     <span class="tg sand"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Six schools</span>
     <h2>One path through every discipline</h2>
     <ol>
-      <li><em>01</em>Medicine</li>
-      <li><em>02</em>Dentistry</li>
-      <li><em>03</em>Engineering</li>
-      <li><em>04</em>Architecture &amp; Design</li>
-      <li><em>05</em>Business</li>
-      <li><em>06</em>Hospitality Management &amp; Tourism</li>
+      <li><em>01</em><a href="https://centralasian.uz/medica-faculty" target="_blank" rel="noopener">Medicine<svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+      <li><em>02</em><a href="https://centralasian.uz/dental-faculty" target="_blank" rel="noopener">Dentistry<svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+      <li><em>03</em><a href="https://centralasian.uz/engineeringschool" target="_blank" rel="noopener">Engineering<svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+      <li><em>04</em><a href="https://centralasian.uz/architecturedesign-faculty" target="_blank" rel="noopener">Architecture &amp; Design<svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+      <li><em>05</em><a href="https://centralasian.uz/business-faculty" target="_blank" rel="noopener">Business<svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
+      <li><em>06</em><a href="https://centralasian.uz/hospitalitymanagement-faculty" target="_blank" rel="noopener">Hospitality Management &amp; Tourism<svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a></li>
     </ol>
   </section>
 
   <section id="chNumbers" class="ch col">
     <span class="tg yellow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 13V8M8 13V3M13 13V6"/></svg>In numbers</span>
     <div class="grid">
-      <div><b data-to="2200"><span>0</span><small>+</small></b><p>Students</p></div>
-      <div><b data-to="250"><span>0</span><small>+</small></b><p>Faculty</p></div>
+      <div><b data-to="2400"><span>0</span><small>+</small></b><p>Students</p></div>
+      <div><b data-to="216"><span>0</span></b><p>Professors</p></div>
       <div><b data-to="98"><span>0</span><small>%</small></b><p>Satisfaction</p></div>
     </div>
   </section>
@@ -338,8 +351,9 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
     <span class="tg lilac"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.6" ry="6"/><path d="M2 8h12"/></svg>Global</span>
     <h2>Ranked. Partnered. Connected.</h2>
     <div class="rows">
-      <div class="row"><b>#66</b><span>in Central Asia, QS Asia University Rankings 2027</span></div>
-      <div class="row"><b>4★</b><span>QS Stars rating, the only private university in Uzbekistan at this level</span></div>
+      <div class="row"><b>#66</b><span>in Central Asia, QS Asia University Rankings 2027. No.&nbsp;1 among private universities in Uzbekistan</span></div>
+      <div class="row"><b>4</b><span>QS Stars, the only university in Uzbekistan rated four stars</span></div>
+      <div class="row"><b>#95</b><span>in Asia for international faculty ratio, QS Asia 2027</span></div>
       <div class="row"><b>2×</b><span>Dual diplomas with CBS Copenhagen and HTMi Switzerland</span></div>
     </div>
   </section>
@@ -443,7 +457,7 @@ CH[2].on = t => schools.forEach((li, j) => li.classList.toggle('lit', t > .06 + 
 const nums = $$('#chNumbers [data-to]').map(b => ({ to: +b.dataset.to, s: b.querySelector('span'), last: -1 }));
 CH[3].on = t => { const e = ease(clamp(t / .55)); nums.forEach(n => { const v = Math.round(n.to * e); if (v !== n.last) { n.s.textContent = v.toLocaleString('en-US'); n.last = v; } }); };
 const rows = $$('#chGlobal .row');
-CH[5].on = t => rows.forEach((r, j) => r.classList.toggle('lit', t > .1 + j * .18));
+CH[5].on = t => rows.forEach((r, j) => r.classList.toggle('lit', t > .1 + j * .14));
 
 let unit = innerHeight, lastW = innerWidth;
 let bmpCache = new Map(), want = '', lastKey = '', curClip = null;
@@ -473,7 +487,7 @@ const BLOCKS = [
     houses: [[596,281,37,22],[667,283,45,26],[693,314,30,19]] }
 ];
 const DEF = { eb: 'Campus map', num: '6', left: 'schools on one campus',
-  stats: [['Students', '2200+'], ['Faculty', '250+'], ['Programs', '15']] };
+  stats: [['Students', '2400+'], ['Professors', '216'], ['Programs', '18']] };
 const NS = 'http://www.w3.org/2000/svg', svgMap = $('#map'), hlC = $('#hlC'), hlG = $('#hlG'), mapWrap = $('#mapWrap');
 const rects = (b, cls) => { const g = document.createElementNS(NS, 'g'); b.houses.forEach(([cx, cy, w, hh]) => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', cx - w / 2); r.setAttribute('y', cy - hh / 2); r.setAttribute('width', w); r.setAttribute('height', hh); r.setAttribute('rx', hh * .3); if (cls) r.setAttribute('class', cls); g.append(r); }); return g; };
 let selected = null, hovered = null, swapT;
