@@ -39,6 +39,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #film>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #film .fv{opacity:0}
 #film .fv.on{opacity:1}
+#plane{transform-origin:0 0}
+@media (max-width:1000px){
+  body.split .ch.col{top:var(--splitTop);bottom:auto}
+  body.split .ch.col h2{margin-top:14px}
+  body.split #shade{background:rgba(28,24,26,0)}
+  body.split .ch .where{margin-bottom:10px}
+  body.split #chSchools h2,body.split #chGlobal h2{font-size:26px!important;margin-top:8px!important}
+  body.split #chSchools ol{margin-top:12px}
+  body.split #chSchools li{font-size:17px!important}
+  body.split #chGlobal .rows{margin-top:10px}
+  body.split #chGlobal .row{padding:5px 0}
+  body.split #chGlobal .row:nth-child(n+4){display:none}
+  body.split #chGlobal .row b{font-size:22px}
+  body.split #chGlobal .row span{font-size:13px;line-height:1.35}
+  body.split .ch.col p.lead{font-size:15px}
+}
 .ch .where{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);margin:0 0 14px;font-weight:500}
 #stage{transition:opacity .3s}
 #stage.jump{opacity:0;transition:opacity .2s}
@@ -685,7 +701,7 @@ const ZONES = {
     poly: [[1491,512],[1535,495],[1591,516],[1591,540],[1545,558],[1491,535]],
     stops: [
       { id: "L12_a", name: "Edvent Hall", text: "A long glass-and-stone hall facing the main plaza." },
-      { id: "L12_b", name: "Main Hall", text: "Hundreds of events a year and world-class speakers on one stage." },
+      { id: "L12_b", name: "Where stars and big events meet", text: "Hundreds of events a year and world-class speakers on one stage." },
     ],
   },
   13: {
@@ -1079,16 +1095,27 @@ function paintFilm(it, t) {
 /* ---------- plane: 16:9 frame that covers the viewport ---------- */
 let focus = .5, wantF = .5, userF = null;
 const narrow = () => innerWidth / innerHeight < 1;
+let splitK = 0;
+const splitY = () => Math.max(78, Math.round(innerHeight * .1));
+function setSplit(k) {
+  k = narrow() ? clamp(k) : 0;
+  if (Math.abs(k - splitK) < .001 && !(k === 0 && splitK !== 0)) return;
+  splitK = k; document.body.classList.toggle('split', k > .5);
+  document.documentElement.style.setProperty('--splitTop', (splitY() + innerWidth * 9 / 16 + 26) + 'px');
+  layout();
+}
 function layout() {
   const W = innerWidth, Hh = innerHeight, r = 16 / 9;
   let w = W, h = W / r;
   if (h < Hh) { h = Hh; w = Hh * r; }
-  const x = (W - w) * focus, y = (Hh - h) / 2;
+  let x = (W - w) * focus, y = (Hh - h) / 2, sc = 1;
+  /* phones: during the film the whole 16:9 frame sits in the upper part, the text goes underneath */
+  if (splitK > 0) { const k = splitK, sy = splitY(); sc = 1 + (W / w - 1) * k; x = x * (1 - k); y = y + (sy - y) * k; }
   if (plane.dataset.w !== String(w) || plane.dataset.h !== String(h)) {
     plane.dataset.w = w; plane.dataset.h = h;
     plane.style.width = w + 'px'; plane.style.height = h + 'px';
   }
-  plane.style.transform = `translate(${x}px,${y}px)`;
+  plane.style.transform = `translate(${x}px,${y}px)` + (sc !== 1 ? ` scale(${sc.toFixed(5)})` : '');
   planeTop.style.width = plane.style.width; planeTop.style.height = plane.style.height; planeTop.style.transform = plane.style.transform;
 }
 function setFocus(f) { if (f === wantF && focus === (narrow() ? f : .5)) return; wantF = f; focus = narrow() ? f : .5; layout(); }
@@ -1137,7 +1164,9 @@ function render() {
   const t = clamp((P - it.a) / it.len);
   if (scope && P > HERO + .3) scopeIn = true;
   if (scope && scopeIn && P < HERO * .4 && T < HERO * .4) { buildFilm(null); sizeTrack(); }
+  plane.style.transition = planeTop.style.transition = it.t === 'hero' ? '' : 'none';
   if (it.t === 'hero') {
+    setSplit(0);
     film.classList.remove('on'); vids.forEach(v => v.classList.remove('on')); loading.classList.remove('show');
     live.show(t < .97);
     setFocus(narrow() && userF !== null ? userF : selected && narrow() ? clamp(selected.cx / 1000, .12, .88) : .7);
@@ -1148,6 +1177,7 @@ function render() {
     const fa = it.t === 'hold' || it.t === 'back' ? focOf(it.still) : it.t === 'end' ? MAPF() : focOf(it.from), fb = it.t === 'clip' || it.t === 'cut' ? focOf(it.to) : fa;
     const k = it.t === 'clip' || it.t === 'cut' ? (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2) : 0;
     setFocus(fa + (fb - fa) * k);
+    setSplit(it.t === 'end' ? 0 : it.t === 'clip' && it.from === 'map' ? ease(clamp(t / .6)) : it.t === 'clip' && it.to === 'map' ? 1 - ease(clamp((t - .4) / .6)) : 1);
     paintFilm(it, t);
   }
   const e = clamp((P - endSeg.a) / .5);
