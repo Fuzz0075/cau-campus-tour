@@ -219,7 +219,9 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
 
 @media (max-width:1000px){
   :root{--col:var(--pad);--line:30%}
-  .menu .np:not(.hot){display:none}
+  .menu .np:not(.hot):not(.snd){display:none}
+  .np.snd .sl{display:none}
+  .np.snd{padding:0 12px}
   .lg{aspect-ratio:376/142;height:26px}
   .np.hot{margin-left:0}
   .ch.col{top:auto;bottom:calc(var(--pad) + 96px)}
@@ -273,6 +275,18 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 .lg img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 .pre-meta{display:flex;justify-content:space-between;gap:24px;font-size:12px;font-weight:500;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
 .pre-meta b{font-weight:500;color:#fff}
+
+/* sound toggle: four bars, still when off, breathing when on */
+.np.snd{margin-left:10px;gap:9px}
+.eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+.eq i{width:2px;height:3px;border-radius:1px;background:currentColor;transition:height .3s var(--ease)}
+.snd[aria-pressed="true"]{background:var(--yellow)}
+.snd[aria-pressed="true"] .eq i{animation:eq 1.1s ease-in-out infinite alternate}
+.snd[aria-pressed="true"] .eq i:nth-child(2){animation-delay:-.4s}
+.snd[aria-pressed="true"] .eq i:nth-child(3){animation-delay:-.75s}
+.snd[aria-pressed="true"] .eq i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{from{height:3px}to{height:12px}}
+@media (prefers-reduced-motion:reduce){.snd[aria-pressed="true"] .eq i{animation:none;height:8px}}
 </style>
 </head>
 <body>
@@ -361,6 +375,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
       <a class="np" href="#schools" data-go="2">Schools</a>
       <a class="np" href="#campus" data-go="4">Campus</a>
       <a class="np" href="#admissions" data-go="8">Admissions</a>
+      <button class="np snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><span class="eq"><i></i><i></i><i></i><i></i></span><span class="sl">Sound off</span></button>
       <a class="np hot" href="https://centralasian.uz/waiting-list?from=campus_tour" target="_blank" rel="noopener">Apply ↗</a>
     </div>
   </nav>
@@ -914,6 +929,92 @@ still.decode().then(imgDone).catch(imgDone);
 let chain = Promise.resolve();
 ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].forEach(k => { chain = chain.then(() => loadClip(k)).catch(e => { console.warn('clip', k, e); clips[k].ready = true; clips[k].mode = 'fail'; }); });
 window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k + ':' + (c.ready ? (c.mode || '?') + '/' + (c.frames.length || '') : 'loading')).join(' ') });
+})();
+</script>
+
+<script>
+/* Generative ambient score: built live with the Web Audio API, no audio file and no licence to worry about.
+   Detuned pads through a slow filter, sparse glassy pings in a feedback delay, a breath of filtered noise.
+   The filter opens as the visitor walks deeper into the tour. Off by default. */
+(() => {
+  const btn = document.getElementById('snd'), label = btn.querySelector('.sl');
+  let ctx, master, filt, on = false, timers = [];
+  const CHORDS = [[38, 45, 53, 60, 64], [41, 48, 55, 60, 67], [36, 43, 50, 57, 62], [43, 50, 55, 62, 65]];
+  const PENT = [62, 64, 67, 69, 72, 74, 76, 79, 81];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function impulse(sec) {
+    const n = ctx.sampleRate * sec, b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+    return b;
+  }
+  function build() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    const verb = ctx.createConvolver(); verb.buffer = impulse(4.5);
+    const wet = ctx.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
+    filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 700; filt.Q.value = .7;
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = .045; lfoG.gain.value = 260;
+    lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
+    const pad = ctx.createGain(); pad.gain.value = .5; filt.connect(pad); pad.connect(master); pad.connect(verb);
+    /* five voices, two detuned oscillators each, glide to the next chord */
+    const voices = CHORDS[0].map((m, i) => {
+      const g = ctx.createGain(); g.gain.value = .045; g.connect(filt);
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (pan) { pan.pan.value = (i - 2) * .3; g.disconnect(); g.connect(pan); pan.connect(filt); }
+      const os = [-7, 6].map((det, j) => { const o = ctx.createOscillator(); o.type = j ? 'triangle' : 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det; o.connect(g); o.start(); return o; });
+      return os;
+    });
+    let ci = 0;
+    timers.push(setInterval(() => {
+      ci = (ci + 1) % CHORDS.length; const t = ctx.currentTime;
+      voices.forEach((os, i) => os.forEach(o => o.frequency.setTargetAtTime(hz(CHORDS[ci][i]), t, 2.2)));
+    }, 14000));
+    /* glassy pings through a ping-pong-ish delay */
+    const dl = ctx.createDelay(2), fb = ctx.createGain(), dlF = ctx.createBiquadFilter();
+    dl.delayTime.value = .62; fb.gain.value = .42; dlF.type = 'highpass'; dlF.frequency.value = 500;
+    dl.connect(dlF); dlF.connect(fb); fb.connect(dl); dlF.connect(master); dlF.connect(verb);
+    const ping = () => {
+      if (!on) { timers.push(setTimeout(ping, 2000)); return; }
+      const t = ctx.currentTime + .02, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = hz(PENT[Math.random() * PENT.length | 0] + (Math.random() < .3 ? 12 : 0));
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
+      o.connect(g); g.connect(dl); g.connect(verb); o.start(t); o.stop(t + 2.5);
+      timers.push(setTimeout(ping, 1400 + Math.random() * 3200));
+    };
+    timers.push(setTimeout(ping, 2500));
+    /* air: soft band-passed noise */
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1800; nf.Q.value = .6;
+    const ng = ctx.createGain(); ng.gain.value = .012; ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start();
+    /* the deeper into the tour, the brighter the pad */
+    timers.push(setInterval(() => {
+      const t = window.__tour ? window.__tour() : null, k = t ? t.P / t.TOTAL : 0;
+      filt.frequency.setTargetAtTime(600 + 1500 * k, ctx.currentTime, 1.5);
+    }, 500));
+  }
+  function set(v) {
+    on = v; btn.setAttribute('aria-pressed', v); label.textContent = v ? 'Sound on' : 'Sound off';
+    try { localStorage.setItem('cau-sound', v ? '1' : '0'); } catch (e) {}
+    if (v) {
+      if (!ctx) build();
+      ctx.resume(); const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(.9, t, 1.2);
+    } else if (ctx) {
+      const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0, t, .4);
+      setTimeout(() => { if (!on) ctx.suspend(); }, 1600);
+    }
+  }
+  btn.addEventListener('click', () => set(!on));
+  /* a visitor who turned sound on last time gets it back on their first tap or key */
+  let saved = '0'; try { saved = localStorage.getItem('cau-sound') || '0'; } catch (e) {}
+  if (saved === '1') {
+    const first = e => { if (e.target.closest && e.target.closest('#snd')) return; removeEventListener('pointerdown', first); removeEventListener('keydown', first); if (!on) set(true); };
+    addEventListener('pointerdown', first); addEventListener('keydown', first);
+  }
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
 })();
 </script>
 </body>
