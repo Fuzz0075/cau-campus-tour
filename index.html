@@ -15,7 +15,9 @@
   --ink:#0b181e;--accent:#c26a3f;--accent2:#f0b48f;
   --glass:rgba(206,219,232,.18);--glass-b:rgba(255,255,255,.28);
   --ease:cubic-bezier(.22,1,.36,1);--pad:clamp(20px,4vw,56px);
+  --u:min(calc(100vw/1440),calc(100svh/810));
 }
+@media (orientation:portrait) and (max-width:1100px){:root{--u:min(calc(100vw/420),calc(100svh/880))}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--ink)}
 body{font-family:'Manrope',system-ui,sans-serif;color:#fff;background:var(--ink);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -32,7 +34,34 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   linear-gradient(90deg,rgba(11,24,30,.66),rgba(11,24,30,.18) 46%,rgba(11,24,30,0) 72%),
   linear-gradient(0deg,rgba(11,24,30,.6),rgba(11,24,30,0) 42%),
   linear-gradient(180deg,rgba(11,24,30,.45),rgba(11,24,30,0) 18%)}
-#track{position:relative;z-index:1}
+#track{position:relative;z-index:1;pointer-events:none}
+#plane{transition:transform .7s var(--ease)}
+
+/* campus map on the aerial */
+#mapWrap{position:absolute;inset:0;transform-origin:56% 60%;transition:opacity .25s linear}
+#mapWrap.off{visibility:hidden}
+#mapWrap.off .hit{pointer-events:none}
+#map,.hl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl{pointer-events:none}
+#hlC{mix-blend-mode:color}
+#hlG{mix-blend-mode:screen}
+.hl g{opacity:0;transition:opacity .18s linear}
+.hl g.idle{opacity:.42;animation:breathe 3.2s ease-in-out infinite}
+.hl g.on{opacity:1}
+@keyframes breathe{50%{opacity:.22}}
+#hlC rect{fill:#e2763d}
+#hlG rect{fill:#b4582a;opacity:.3;filter:blur(3.5px)}
+#map .hit{fill:transparent;cursor:pointer;pointer-events:all}
+#map .ol{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;transition:opacity .15s;filter:drop-shadow(0 0 4px rgba(194,106,63,.85))}
+#map .ol.hov{opacity:.75}
+#map .ol.sel{opacity:1}
+.anchor{position:absolute;width:0;height:0}
+#pin{opacity:0}
+#pin .pinbody{position:absolute;left:calc(var(--u)*-19);top:calc(var(--u)*-52);width:calc(var(--u)*38);height:calc(var(--u)*52);filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*6) rgba(0,0,0,.35))}
+#pin .ring{position:absolute;left:calc(var(--u)*-20);top:calc(var(--u)*-8);width:calc(var(--u)*40);height:calc(var(--u)*16);border-radius:50%;border:2px solid rgba(194,106,63,.9);background:rgba(194,106,63,.25)}
+#tag{position:absolute;left:0;top:calc(var(--u)*-106);transform:translateX(-50%);white-space:nowrap;padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*12);background:rgba(11,24,30,.55);border:1px solid var(--glass-b);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center;opacity:0}
+#tag small{display:block;font-size:max(10px,calc(var(--u)*9));letter-spacing:.22em;font-weight:700;color:var(--accent2)}
+#tag b{display:block;font-size:max(12px,calc(var(--u)*14));font-weight:700;margin-top:calc(var(--u)*2)}
 
 #ui{position:fixed;inset:0;z-index:2;pointer-events:none}
 #ui a,#ui button{pointer-events:auto}
@@ -82,6 +111,22 @@ h1,h2{font-weight:800;letter-spacing:-.04em;line-height:.96}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats dt{font-size:9.5px;letter-spacing:.22em;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.72)}
 .stats dd{font-size:30px;font-weight:300;margin-top:4px;letter-spacing:-.02em}
+#chHero{pointer-events:none}
+#heroCard{pointer-events:auto}
+#heroCard .num{font-size:84px;font-weight:200;line-height:1;letter-spacing:-.04em;margin-top:10px}
+#heroCard .left{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.85);margin-top:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+#heroCard .name{font-size:18px;font-weight:700;margin-top:14px;letter-spacing:-.01em}
+#cStats.sm dd{font-size:13.5px;font-weight:600;line-height:1.3;letter-spacing:0}
+.swap{transition:opacity .1s linear}
+.swap.out{opacity:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:50px;border-radius:999px;font-size:15px;font-weight:700;margin-top:18px;transition:background .25s,border-color .25s,box-shadow .25s,transform .2s var(--ease)}
+.btn.ghost{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.06);color:rgba(255,255,255,.9);cursor:default}
+.btn.solid{background:var(--accent);border:1px solid var(--accent);box-shadow:0 10px 30px rgba(194,106,63,.45)}
+.btn.solid:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(194,106,63,.55)}
+.btn svg{width:16px;height:16px}
+#chSchools li.sel{color:var(--accent2)}
+#chSchools li.sel::after{content:'your school';font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-left:6px;align-self:center}
 #cue{position:absolute;left:var(--pad);bottom:clamp(28px,5vh,48px);display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.85)}
 #cue i{width:22px;height:36px;border:1.5px solid rgba(255,255,255,.7);border-radius:12px;position:relative}
 #cue i::after{content:'';position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:cue 1.8s var(--ease) infinite}
@@ -155,6 +200,11 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
   #chHero .txt{top:96px;bottom:auto}
   #heroCard{left:var(--pad);right:var(--pad);width:auto;bottom:22px;padding:18px 20px}
   #heroCard h3{font-size:16px}
+  #heroCard .num{font-size:48px;margin-top:4px}
+  #heroCard .name{margin-top:8px}
+  #heroCard hr{margin:12px 0 10px}
+  .btn{height:44px;margin-top:12px}
+  #chHero h1{font-size:clamp(44px,13vw,64px)}
   .stats dd{font-size:24px}
   #cue{display:none}
   .ch.left{max-width:none;right:var(--pad);justify-content:flex-end;padding-bottom:44px}
@@ -179,6 +229,17 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
   <div id="plane">
     <img id="still" alt="Aerial view of the campus">
     <canvas id="cv"></canvas>
+    <div id="mapWrap">
+      <svg id="hlC" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="hlG" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="map" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-label="Campus map: choose a school"></svg>
+      <div id="pinA" class="anchor">
+        <div id="pin"><div class="ring"></div>
+          <svg class="pinbody" viewBox="0 0 38 52"><path d="M19 1C9 1 1 9 1 19c0 13 18 31 18 31s18-18 18-31C37 9 29 1 19 1z" fill="#c26a3f" stroke="#e98b5c" stroke-width="1"/><circle cx="19" cy="18.5" r="7" fill="#fff"/></svg>
+        </div>
+        <div id="tag"><small>YOUR SCHOOL</small><b id="tagName"></b></div>
+      </div>
+    </div>
   </div>
   <div id="shade"></div>
 </div>
@@ -201,11 +262,17 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
       <h1><span class="rv" style="--d:.12s">Your</span> <span class="rv" style="--d:.2s">future</span><br><span class="rv" style="--d:.28s">starts</span> <span class="rv" style="--d:.36s">here</span></h1>
     </div>
     <div id="cue"><i></i>Scroll to walk the campus</div>
-    <aside id="heroCard" class="glass">
-      <p class="ceb">Campus tour</p>
-      <h3>Six schools, one campus. Every program taught in English.</h3>
-      <hr>
-      <dl class="stats"><div><dt>Students</dt><dd>2200+</dd></div><div><dt>Faculty</dt><dd>250+</dd></div><div><dt>Programs</dt><dd>15</dd></div></dl>
+    <aside id="heroCard" class="glass" aria-live="polite">
+      <div class="swap" id="sw">
+        <p class="ceb" id="cEb">Campus map</p>
+        <h3>Choose your school</h3>
+        <p class="num" id="cNum">6</p>
+        <p class="left"><span class="dot"></span><span id="cLeft">schools on one campus</span></p>
+        <p class="name" id="cName">Every program taught in English</p>
+        <hr>
+        <dl class="stats" id="cStats"></dl>
+      </div>
+      <button class="btn ghost" id="cBtn"><span>Tap a block on the map</span></button>
     </aside>
   </section>
 
@@ -270,8 +337,8 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
   <section id="chEnd" class="ch center">
     <article class="card glass">
       <p class="eyebrow">Welcome to CAU</p>
-      <h2>Your place is here.</h2>
-      <p class="sub">Choose your school and join the waiting list. The admissions team will walk you through the next steps.</p>
+      <h2 id="endH">Your place is here.</h2>
+      <p class="sub" id="endSub">Choose your school and join the waiting list. The admissions team will walk you through the next steps.</p>
       <hr>
       <dl class="stats"><div><dt>Schools</dt><dd>6</dd></div><div><dt>Programs</dt><dd>15</dd></div><div><dt>Language</dt><dd>English</dd></div><div><dt>Campus</dt><dd>Tashkent</dd></div></dl>
       <div class="acts">
@@ -351,6 +418,100 @@ const nums = $$('#chNumbers [data-to]').map(b => ({ to: +b.dataset.to, s: b.quer
 CH[3].on = t => { const e = ease(clamp(t / .55)); nums.forEach(n => { const v = Math.round(n.to * e); if (v !== n.last) { n.s.textContent = v.toLocaleString('en-US'); n.last = v; } }); };
 const rows = $$('#chGlobal .row');
 CH[5].on = t => rows.forEach((r, j) => r.classList.toggle('lit', t > .1 + j * .18));
+
+/* ---------- campus map: blocks on the aerial (viewBox 1000 x 565.5): [cx, cy, w, h] ---------- */
+const BLOCKS = [
+  { id: 'medicine', school: 'Medicine', name: 'Medical School', num: 2, left: 'programs, M.D. and residency',
+    stats: [['Degree', 'M.D.'], ['Partner', 'Cleveland Clinic Connected'], ['Also', 'Family Medicine Residency']],
+    houses: [[482,337,56,37],[522,398,52,45]] },
+  { id: 'dentistry', school: 'Dentistry', name: 'Dental School', num: 1, left: 'five-year DDS program',
+    stats: [['Degree', 'DDS'], ['Length', '5 years'], ['Focus', 'Implantology, laser dentistry']],
+    houses: [[574,340,56,34],[585,400,63,45]] },
+  { id: 'engineering', school: 'Engineering', name: 'Engineering School', num: 3, left: "bachelor's programs",
+    stats: [['Industrial', 'B.S.'], ['Biomedical', 'B.S.'], ['Computer Sci.', 'B.S.']],
+    houses: [[663,353,67,41],[715,348,41,26]] },
+  { id: 'architecture', school: 'Architecture & Design', name: 'Architecture & Design School', num: 1, left: "bachelor's program",
+    stats: [['Degree', 'B.S.'], ['Format', 'Studio-based'], ['Focus', 'Real-world projects']],
+    houses: [[317,340,86,48],[382,337,41,34]] },
+  { id: 'business', school: 'Business', name: 'Business School', num: 5, left: "bachelor's programs, plus an MBA",
+    stats: [['Dual degree', 'CBS Copenhagen'], ['Learning', 'Case-based'], ['Graduate', 'Professional MBA']],
+    houses: [[332,290,45,22],[414,305,26,22],[436,298,33,22],[492,285,41,30]] },
+  { id: 'hospitality', school: 'Hospitality Management & Tourism', name: 'Hospitality & Tourism School', num: 1, left: 'dual-diploma program',
+    stats: [['Dual diploma', 'HTMi Switzerland'], ['Practice', 'Hilton Tashkent'], ['Degree', 'B.S.']],
+    houses: [[596,281,37,22],[667,283,45,26],[693,314,30,19]] }
+];
+const DEF = { eb: 'Campus map', num: '6', left: 'schools on one campus', name: 'Every program taught in English',
+  stats: [['Students', '2200+'], ['Faculty', '250+'], ['Programs', '15']] };
+const NS = 'http://www.w3.org/2000/svg', svgMap = $('#map'), hlC = $('#hlC'), hlG = $('#hlG'), mapWrap = $('#mapWrap');
+const rects = (b, cls) => { const g = document.createElementNS(NS, 'g'); b.houses.forEach(([cx, cy, w, hh]) => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', cx - w / 2); r.setAttribute('y', cy - hh / 2); r.setAttribute('width', w); r.setAttribute('height', hh); r.setAttribute('rx', hh * .3); if (cls) r.setAttribute('class', cls); g.append(r); }); return g; };
+let selected = null, hovered = null, swapT;
+BLOCKS.forEach((b, i) => {
+  b.i = i;
+  const xs = b.houses.map(h => h[0]); b.cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const top = b.houses.reduce((m, h) => (h[1] - h[3] / 2 < m[1] - m[3] / 2 ? h : m), b.houses[0]);
+  b.pin = [top[0], top[1] - top[3] / 2 + 4];
+  b.gC = rects(b); b.gG = rects(b); hlC.append(b.gC); hlG.append(b.gG);
+  b.ol = rects(b, 'ol'); svgMap.append(b.ol);
+  const hit = rects(b, 'hit'); svgMap.append(hit);
+  hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(b); });
+  hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover(null); });
+  hit.addEventListener('click', () => select(b));
+});
+function paintHL() {
+  const act = hovered || selected;
+  BLOCKS.forEach(b => {
+    [b.gC, b.gG].forEach(g => { g.classList.toggle('on', b === act); g.classList.toggle('idle', !act); });
+    b.ol.querySelectorAll('rect').forEach(r => r.setAttribute('class', 'ol' + (b === selected ? ' sel' : b === hovered ? ' hov' : '')));
+  });
+}
+function paintCard(b) {
+  const d = b ? { eb: 'Block 0' + (b.i + 1), num: String(b.num), left: b.left, name: b.name, stats: b.stats, sm: true } : DEF;
+  $('#cEb').textContent = d.eb; $('#cNum').textContent = d.num; $('#cLeft').textContent = d.left; $('#cName').textContent = d.name;
+  const st = $('#cStats'); st.classList.toggle('sm', !!d.sm);
+  st.innerHTML = d.stats.map(([a, v]) => `<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
+}
+function showCard(b) {
+  const sw = $('#sw'); clearTimeout(swapT);
+  if (reduce) { paintCard(b); return; }
+  sw.classList.add('out'); swapT = setTimeout(() => { paintCard(b); sw.classList.remove('out'); }, 100);
+}
+const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg>';
+function setBtn() {
+  const btn = $('#cBtn');
+  if (selected) { btn.className = 'btn solid'; btn.innerHTML = 'Walk to ' + selected.school.replace(' Management & Tourism', '') + ' ' + ARROW; }
+  else { btn.className = 'btn ghost'; btn.innerHTML = '<span>' + (hovered ? 'Click to drop your pin' : 'Tap a block on the map') + '</span>'; }
+}
+function hover(b) {
+  if (P > SEG[0].b * .8) return;
+  hovered = b; showCard(b || selected); setBtn(); paintHL();
+}
+const pin = $('#pin'), tag = $('#tag');
+function hidePin() { [pin, tag, pin.querySelector('.ring')].forEach(e => e.getAnimations().forEach(a => a.cancel())); pin.style.opacity = 0; tag.style.opacity = 0; }
+function select(b) {
+  const again = selected === b;
+  selected = b; hovered = null;
+  showCard(b); setBtn(); paintHL(); personalize(); render();
+  if (again) return;
+  hidePin();
+  const a = $('#pinA'); a.style.left = (b.pin[0] / 10) + '%'; a.style.top = (b.pin[1] / 5.655) + '%';
+  $('#tagName').textContent = b.school;
+  if (reduce) { pin.style.opacity = 1; tag.style.opacity = 1; return; }
+  pin.animate([{ opacity: 0, transform: 'translateY(calc(var(--u)*-70))' }, { opacity: 1, transform: 'translateY(0)', offset: .62 },
+    { transform: 'translateY(calc(var(--u)*-9))', offset: .82 }, { opacity: 1, transform: 'translateY(0)' }],
+    { duration: 320, easing: 'cubic-bezier(.33,0,.67,1)', fill: 'forwards' });
+  pin.querySelector('.ring').animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.35)', opacity: .9, offset: .55 }, { transform: 'scale(1)', opacity: 1 }], { duration: 520, delay: 180, fill: 'backwards' });
+  tag.animate([{ opacity: 0, transform: 'translate(-50%,calc(var(--u)*8)) scale(.92)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1)' }], { duration: 240, delay: 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+}
+/* the choice follows the visitor through the tour */
+function personalize() {
+  schools.forEach((li, j) => li.classList.toggle('sel', !!selected && j === selected.i));
+  $('#endH').textContent = selected ? `Your place is in ${selected.school}.` : 'Your place is here.';
+  $('#endSub').textContent = selected
+    ? `Start your path at the ${selected.name}. Join the waiting list and the admissions team will walk you through the next steps.`
+    : 'Choose your school and join the waiting list. The admissions team will walk you through the next steps.';
+  $$('a[href*="waiting-list"]').forEach(a => { const u = new URL(a.href); if (selected) u.searchParams.set('school', selected.id); else u.searchParams.delete('school'); a.href = u.toString(); });
+}
+$('#cBtn').addEventListener('click', () => { if (selected) scrollTo({ top: (CH[1].r[0] + fadeLen(CH[1]) + .05) * unit, behavior: reduce ? 'auto' : 'smooth' }); });
 
 let unit = innerHeight, lastW = innerWidth;
 let bmpCache = new Map(), want = '', lastKey = '', curClip = null;
@@ -540,8 +701,8 @@ function render() {
   const t = clamp((P - s.a) / s.len);
   if (s.k === null) {
     setCanvas(false); curClip = null; loading.classList.remove('show');
-    still.style.transform = reduce ? '' : `scale(${(1 + .08 * ease(t)).toFixed(4)})`;
-    setFocus(.56);
+    still.style.transform = mapWrap.style.transform = reduce ? '' : `scale(${(1 + .08 * ease(t)).toFixed(4)})`;
+    setFocus(selected && narrow() ? clamp(selected.cx / 1000, .12, .88) : .56);
   } else {
     const k = s.k === 'hold' ? 'c7' : s.k, ok = drawClip(k, s.k === 'hold' ? 1 : t);
     if (ok) setCanvas(true);
@@ -557,7 +718,8 @@ function render() {
     if (Math.abs(c.v - v) > .001) {
       c.node.style.opacity = v.toFixed(3);
       c.node.style.visibility = v > .002 ? 'visible' : 'hidden';
-      c.node.style.pointerEvents = v > .5 ? 'auto' : 'none';
+      if (c.el !== '#chHero') c.node.style.pointerEvents = v > .5 ? 'auto' : 'none';
+      else { mapWrap.style.opacity = v.toFixed(3); mapWrap.classList.toggle('off', v < .5); }
       c.node.style.transform = reduce ? '' : `translate3d(0,${((1 - ease(i)) * 40 - (1 - ease(o)) * 40).toFixed(1)}px,0)`;
       c.v = v;
     }
@@ -570,6 +732,7 @@ function render() {
 
 /* boot: show the page first, then start loading clips */
 sizeTrack(); layout();
+paintCard(null); setBtn(); paintHL();
 T = P = readScroll(); render();
 still.src = AERIAL;
 const ready = () => document.body.classList.add('ready');
