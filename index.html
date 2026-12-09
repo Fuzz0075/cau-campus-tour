@@ -1010,61 +1010,48 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
 </script>
 
 <script>
-/* Nature soundscape, built live with the Web Audio API (no audio file, no licence): a soft brook and
-   occasional distant birds. Nothing tonal, no drones. Off by default. */
+/* Clean ambient tones, built live with the Web Audio API (no audio file, no licence, no noise sources):
+   pure sine voices that swell in and fade out slowly over bright major chords, and a few soft bell notes. */
 (() => {
   const btn = document.getElementById('snd'), label = btn.querySelector('.sl');
   let ctx, master, on = false, timers = [];
+  /* Cmaj9, Fmaj7, Am(add9), Gsus2: warm and open, nothing dark */
+  const CHORDS = [[60, 64, 67, 71, 74], [53, 57, 60, 64, 69], [57, 60, 64, 67, 71], [55, 62, 67, 69, 74]];
+  const BELL = [72, 74, 76, 79, 81, 84];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
-    /* brook: brown noise split into a few bands whose levels wander, which reads as running water */
-    const len = ctx.sampleRate * 6, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } }
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    const water = ctx.createGain(); water.gain.value = .55; water.connect(master);
-    const bands = [[320, .8, .5], [700, 1.2, .35], [1400, 1.6, .22], [2600, 2, .1]].map(([f, q, g]) => {
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-      const vg = ctx.createGain(); vg.gain.value = g; src.connect(bp); bp.connect(vg); vg.connect(water);
-      return { bp, vg, f, g };
-    });
-    src.start();
-    const babble = () => {
-      const t = ctx.currentTime;
-      bands.forEach(b => {
-        b.vg.gain.setTargetAtTime(b.g * (.55 + Math.random() * .9), t, .08 + Math.random() * .25);
-        b.bp.frequency.setTargetAtTime(b.f * (.85 + Math.random() * .3), t, .2);
-      });
-      timers.push(setTimeout(babble, 120 + Math.random() * 380));
-    };
-    babble();
-    /* birds: short whistled phrases from a few made-up species, panned around, with a little room */
-    const room = ctx.createConvolver(), n = ctx.sampleRate * 1.6, ir = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
-    room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .25; room.connect(wet); wet.connect(master);
-    function note(t, f0, f1, dur, vol, pan) {
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3200; tone.Q.value = 0;
+    const comp = ctx.createDynamicsCompressor(); master.connect(tone); tone.connect(comp); comp.connect(ctx.destination);
+    /* smooth room: a decaying impulse, mixed low so only the bloom is heard */
+    const n = ctx.sampleRate * 5, ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4) * .5; }
+    const room = ctx.createConvolver(); room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .35; room.connect(wet); wet.connect(master);
+    function voice(m, t, att, hold, rel, vol, pan) {
       const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(master); p.connect(room); } else { g.connect(master); g.connect(room); }
-      o.start(t); o.stop(t + dur + .05);
+      o.type = 'sine'; o.frequency.value = hz(m);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.setValueAtTime(vol, t + att + hold); g.gain.linearRampToValueAtTime(0, t + att + hold + rel);
+      o.connect(g); const out = p ? (p.pan.value = pan, g.connect(p), p) : g; out.connect(master); out.connect(room);
+      o.start(t); o.stop(t + att + hold + rel + .1);
     }
-    const SONGS = [
-      (t, b, v, p) => { for (let k = 0; k < 3; k++) note(t + k * .16, b * 1.1, b * 1.35, .11, v, p); },                       /* tsee-tsee-tsee */
-      (t, b, v, p) => { note(t, b * 1.3, b * .9, .22, v, p); note(t + .3, b * 1.25, b * .85, .26, v * .9, p); },              /* soft two-note call */
-      (t, b, v, p) => { for (let k = 0; k < 6; k++) note(t + k * .07, b * (1.2 - k * .04), b * (1.45 - k * .04), .05, v * .8, p); }, /* little trill */
-      (t, b, v, p) => { note(t, b * .8, b * 1.4, .18, v, p); note(t + .24, b * 1.4, b * 1.0, .14, v * .7, p); }              /* rising whistle */
-    ];
-    const sing = () => {
+    let ci = 0;
+    const chord = () => {
       if (on) {
-        const t = ctx.currentTime + .05, base = 2200 + Math.random() * 1600, vol = .018 + Math.random() * .02, pan = Math.random() * 1.6 - .8;
-        const song = SONGS[Math.random() * SONGS.length | 0]; song(t, base, vol, pan);
-        if (Math.random() < .35) song(t + .9 + Math.random() * .6, base * (.97 + Math.random() * .06), vol * .8, pan);
+        const t = ctx.currentTime + .05;
+        CHORDS[ci].forEach((m, k) => voice(m, t + k * .6, 3.5, 4, 6, .028 - k * .003, (k - 2) * .25));
+        ci = (ci + 1) % CHORDS.length;
       }
-      timers.push(setTimeout(sing, 2600 + Math.random() * 6000));
+      timers.push(setTimeout(chord, 9000));
     };
-    timers.push(setTimeout(sing, 1500));
+    const bell = () => {
+      if (on) {
+        const t = ctx.currentTime + .05, m = BELL[Math.random() * BELL.length | 0], pan = Math.random() * 1.2 - .6;
+        voice(m, t, .02, 0, 3.8, .022, pan); voice(m + 12, t, .02, 0, 1.6, .006, pan);
+      }
+      timers.push(setTimeout(bell, 2800 + Math.random() * 4500));
+    };
+    chord(); timers.push(setTimeout(bell, 3000));
   }
   function set(v) {
     on = v; btn.setAttribute('aria-pressed', v); label.textContent = v ? 'Sound on' : 'Sound off';
@@ -1072,7 +1059,7 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
     if (v) {
       if (!ctx) build();
       ctx.resume(); const t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(.7, t, 2);
+      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(1, t, 2);
     } else if (ctx) {
       const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0, t, .4);
       setTimeout(() => { if (!on) ctx.suspend(); }, 1600);
