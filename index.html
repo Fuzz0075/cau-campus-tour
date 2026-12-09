@@ -277,17 +277,20 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 .pre-meta{display:flex;justify-content:space-between;gap:24px;font-size:12px;font-weight:500;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
 .pre-meta b{font-weight:500;color:#fff}
 
-/* sound toggle: four bars, still when off, breathing when on */
-.np.snd{margin-left:10px;gap:9px}
-.eq{display:flex;align-items:flex-end;gap:2px;height:12px}
-.eq i{width:2px;height:3px;border-radius:1px;background:currentColor;transition:height .3s var(--ease)}
+/* sound toggle: speaker crossed out when muted, waves pulsing when playing */
+.np.snd{margin-left:10px;gap:8px}
+.spk{width:18px;height:15px;flex:none;overflow:visible}
+.spk .w{display:none}
 .snd[aria-pressed="true"]{background:var(--yellow)}
-.snd[aria-pressed="true"] .eq i{animation:eq 1.1s ease-in-out infinite alternate}
-.snd[aria-pressed="true"] .eq i:nth-child(2){animation-delay:-.4s}
-.snd[aria-pressed="true"] .eq i:nth-child(3){animation-delay:-.75s}
-.snd[aria-pressed="true"] .eq i:nth-child(4){animation-delay:-.2s}
-@keyframes eq{from{height:3px}to{height:12px}}
-@media (prefers-reduced-motion:reduce){.snd[aria-pressed="true"] .eq i{animation:none;height:8px}}
+.snd[aria-pressed="true"] .spk .x{display:none}
+.snd[aria-pressed="true"] .spk .w{display:inline}
+.spk .w1,.spk .w2{animation:wave 1.4s ease-in-out infinite}
+.spk .w2{animation-delay:.25s}
+@keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.spk .w1,.spk .w2{animation:none}}
+/* header logo: no divider line, about half the old size */
+.logo .lg{padding:0;border:0;height:17px}
+@media (max-width:1000px){.logo .lg{aspect-ratio:376/142;height:16px}}
 </style>
 </head>
 <body>
@@ -376,7 +379,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
       <a class="np" href="#schools" data-go="2">Schools</a>
       <a class="np" href="#campus" data-go="4">Campus</a>
       <a class="np" href="#admissions" data-go="8">Admissions</a>
-      <button class="np snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><span class="eq"><i></i><i></i><i></i><i></i></span><span class="sl">Sound off</span></button>
+      <button class="np snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><svg class="spk" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5.5h3L9.5 2v12L5 10.5H2z" fill="currentColor"/><g class="x" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 5.5l5 5M18 5.5l-5 5"/></g><g class="w" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path class="w1" d="M12.5 5.6a3.2 3.2 0 0 1 0 4.8"/><path class="w2" d="M15.2 3.3a6.4 6.4 0 0 1 0 9.4"/></g></svg><span class="sl">Sound off</span></button>
       <a class="np hot" href="https://centralasian.uz/waiting-list?from=campus_tour" target="_blank" rel="noopener">Apply ↗</a>
     </div>
   </nav>
