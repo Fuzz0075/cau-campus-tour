@@ -249,7 +249,8 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
 
 @media (max-width:1000px){
   :root{--col:var(--pad);--line:30%}
-  .menu .np:not(.hot){display:none}
+  .menu .np:not(.hot):not([data-go="map"]){display:none}
+  .menu .np[data-go="map"]{margin-right:8px}
   .lg{aspect-ratio:376/142;height:26px}
   .np.hot{margin-left:0}
   .ch.col{top:auto;bottom:calc(var(--pad) + 96px)}
@@ -478,9 +479,10 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 
 <div id="ui">
   <nav>
-    <span class="logo" aria-label="Central Asian University"><span class="lg"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt="Central Asian University"></span></span>
+    <a class="logo" href="#map" data-go="map" aria-label="Central Asian University, back to the campus map"><span class="lg"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt="Central Asian University"></span></a>
     <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><svg class="spk" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5.5h3L9.5 2v12L5 10.5H2z" fill="currentColor"/><g class="x" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 5.5l5 5M18 5.5l-5 5"/></g><g class="w" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path class="w1" d="M12.5 5.6a3.2 3.2 0 0 1 0 4.8"/><path class="w2" d="M15.2 3.3a6.4 6.4 0 0 1 0 9.4"/></g></svg><span class="sl">Sound off</span></button>
     <div class="menu">
+      <a class="np" href="#map" data-go="map">Map</a>
       <a class="np" href="#schools" data-go="L06_a">Schools</a>
       <a class="np" href="#campus" data-go="L07_a">Campus</a>
       <a class="np" href="#admissions" data-go="end">Admissions</a>
@@ -503,7 +505,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
       <div class="swap" id="sw">
         <div class="top"><span class="k" id="cEb">Campus map</span><span class="k">Tashkent</span></div>
         <h3>Choose a place</h3>
-        <p class="num" id="cNum">14</p>
+        <p class="num" id="cNum">12</p>
         <p class="left"><span class="dot"></span><span id="cLeft">places on one campus</span></p>
         <hr>
         <dl class="stats" id="cStats"></dl>
@@ -588,7 +590,6 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
     <p class="note">Admissions Office: +998 71 208-12-34 · Mon–Fri, 9:00–18:00</p>
   </section>
 
-  <aside id="sideInside" class="side wcard ch"><div><h4>Hospitality practicum</h4><p>Students train on site at Hilton Tashkent</p><a href="https://centralasian.uz/hospitality-management-tourism" target="_blank" rel="noopener">See the program ↗</a></div><span class="cover ph"><img src="img/hilton-tashkent.jpg" alt="Hilton Tashkent City at dusk" loading="lazy" decoding="async"></span></aside>
   <aside id="sideEnd" class="side wcard ch"><div><h4>Talk to admissions</h4><p>+998 71 208-12-34</p><a href="https://t.me/centralasianuni" target="_blank" rel="noopener">Telegram ↗</a></div><span class="cover ph op"><img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_2xisul3TyiWEdLllsID5WbfTfXg%2Fhf_20261209_095750_8b597956-71cc-41a9-baaa-e232060f41c1.png&w=360&q=80" alt="Admissions advisor on a call" loading="lazy" decoding="async"></span></aside>
 </div>
 
@@ -783,7 +784,7 @@ const ZONES = {
   },
 };
 const ROUTE = [7, 10, 11, 12, 13, 6, 4, 8, 9, 5, 3, 1];
-const DEF = { eb: 'Campus map', num: '14', left: 'places on one campus',
+const DEF = { eb: 'Campus map', num: String(ROUTE.length), left: 'places on one campus',
   stats: [['Students', '2400+'], ['Professors', '216'], ['Programs', '18']] };
 const NS = 'http://www.w3.org/2000/svg', svgMap = $('#map'), hlC = $('#hlC'), hlG = $('#hlG'), mapWrap = $('#mapWrap');
 /* markers sit above the darkening shade so they stay crisp white */
@@ -879,7 +880,6 @@ const around = h => { const pv = FILM[h.i - 1], nx = FILM[h.i + 1]; return [h.a 
 const CH = [{ el: '#chHero', r: [0, HERO - .05], noIn: true }];
 FILM.filter(f => f.t === 'hold').forEach(h => CH.push(h.ch ? { el: h.ch, r: around(h), hold: h } : { el: '#stopTxt', r: around(h), hold: h, stop: true }));
 CH.push({ el: '#chEnd', r: [endSeg.a + .1, TOTAL + 1], noOut: true });
-CH.push({ el: '#sideInside', r: CH.find(c => c.el === '#chInside').r });
 CH.push({ el: '#sideEnd', r: [endSeg.a + .25, TOTAL + 1], noOut: true });
 CH.forEach(c => { c.node = $(c.el); c.v = -1; });
 CH.filter(c => c.hold && !c.stop).forEach(c => {
@@ -906,6 +906,7 @@ function jumpTo(at) {
 const ui = $('#ui');
 $$('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); const g = a.dataset.go;
+  if (g === 'map') return jumpTo(0);
   if (g === 'end') return jumpTo(endSeg.a + .5);
   const h = FILM.find(f => f.t === 'hold' && f.still === g); if (h) jumpTo(h.a + .02);
 }));
