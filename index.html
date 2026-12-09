@@ -285,8 +285,8 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#pre .gr{animation:none}}
 
 /* sound toggle: speaker crossed out when muted, waves pulsing when playing */
-/* glass circle, kept out of the menu so it never reads as a nav item */
-#snd{position:absolute;left:var(--pad);bottom:var(--pad);z-index:3;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;
+/* glass circle in the header, set apart from the menu pills so it never covers page content */
+#snd{position:relative;margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;
   background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.38);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18);
   -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
@@ -294,9 +294,9 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 #snd:hover{transform:scale(1.06);background:linear-gradient(145deg,rgba(255,255,255,.36),rgba(255,255,255,.12))}
 #snd:active{transform:scale(.96)}
 #snd:focus{outline:none}
-#snd:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:3px}
+#snd:focus-visible{border-color:#fff}
 #snd .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.spk{width:20px;height:16px;flex:none;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.spk{width:17px;height:14px;flex:none;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .spk .w{display:none}
 #snd[aria-pressed="true"]{border-color:rgba(255,255,255,.6)}
 #snd[aria-pressed="true"] .spk .x{display:none}
@@ -418,6 +418,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 <div id="ui">
   <nav>
     <a class="logo" href="https://centralasian.uz" aria-label="Central Asian University"><span class="lg"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt="Central Asian University"></span></a>
+    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><svg class="spk" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5.5h3L9.5 2v12L5 10.5H2z" fill="currentColor"/><g class="x" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 5.5l5 5M18 5.5l-5 5"/></g><g class="w" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path class="w1" d="M12.5 5.6a3.2 3.2 0 0 1 0 4.8"/><path class="w2" d="M15.2 3.3a6.4 6.4 0 0 1 0 9.4"/></g></svg><span class="sl">Sound off</span></button>
     <div class="menu">
       <a class="np" href="#schools" data-go="2">Schools</a>
       <a class="np" href="#campus" data-go="4">Campus</a>
@@ -425,7 +426,6 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
       <a class="np hot" href="https://centralasian.uz/waiting-list?from=campus_tour" target="_blank" rel="noopener">Apply ↗</a>
     </div>
   </nav>
-  <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><svg class="spk" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5.5h3L9.5 2v12L5 10.5H2z" fill="currentColor"/><g class="x" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 5.5l5 5M18 5.5l-5 5"/></g><g class="w" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path class="w1" d="M12.5 5.6a3.2 3.2 0 0 1 0 4.8"/><path class="w2" d="M15.2 3.3a6.4 6.4 0 0 1 0 9.4"/></g></svg><span class="sl">Sound off</span></button>
   <div id="rail" aria-hidden="true"><span id="rNum">01</span><i></i><span id="rLbl">Campus</span></div>
   <div id="wave"><canvas id="wv"></canvas><div id="marks"></div></div>
   <div id="loading"><i></i>Loading the next scene</div>
