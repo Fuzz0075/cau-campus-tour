@@ -127,8 +127,8 @@ h1,h2,blockquote{font-weight:400;letter-spacing:-.025em;line-height:1.04;text-wr
 .ch.col h2,.ch.col blockquote{font-size:clamp(36px,4.3vw,66px);margin-top:44px;max-width:15ch}
 
 #chHero{inset:0;pointer-events:none}
-#chHero .txt{position:absolute;left:var(--col);bottom:calc(var(--u)*40 + 96px);max-width:min(620px,46vw)}
-#chHero h1{font-size:clamp(40px,4.4vw,68px);margin-top:16px;text-shadow:0 2px 24px rgba(28,24,26,.3)}
+#chHero .txt{position:absolute;left:var(--pad);bottom:calc(var(--u)*40 + 96px);max-width:min(460px,34vw)}
+#chHero h1{font-size:clamp(36px,3.6vw,56px);margin-top:16px;text-shadow:0 2px 24px rgba(28,24,26,.3)}
 #chHero .explore{margin-top:22px}
 
 /* white card (hero map card, inside card, end card) */
@@ -280,7 +280,8 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
   <section id="chHero" class="ch">
     <div class="txt">
       <span class="tg rv" style="--d:.05s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 14.5s5-4.4 5-8.2A5 5 0 0 0 3 6.3c0 3.8 5 8.2 5 8.2z"/><circle cx="8" cy="6.3" r="1.8"/></svg>Campus map</span>
-      <h1 class="rv" style="--d:.15s">Your future starts here. Pick a school on the map.</h1>
+      <h1 class="rv" style="--d:.15s">Your future starts here.</h1>
+      <p class="lead rv" style="--d:.2s">Pick a school on the map, then scroll to walk the campus.</p>
       <p class="explore rv" style="--d:.25s">Scroll to explore ↓</p>
     </div>
     <aside id="heroCard" class="wcard" aria-live="polite">
