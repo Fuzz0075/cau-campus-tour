@@ -39,6 +39,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #film>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #film .fv{opacity:0}
 #film .fv.on{opacity:1}
+.ch .where{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);margin:0 0 14px;font-weight:500}
 #stage{transition:opacity .3s}
 #stage.jump{opacity:0;transition:opacity .2s}
 #still{object-fit:fill;transform-origin:56% 60%;will-change:transform}
@@ -640,10 +641,10 @@ const ZONES = {
     poly: [[1301,527],[1372,489],[1426,508],[1426,530],[1498,549],[1498,580],[1438,611],[1398,605],[1310,555]],
     stops: [
       { id: "L07_a", name: "Healthcare Building", text: "Four floors of clinical classrooms, labs and simulation centres." },
-      { id: "L07_b", name: "Dental Simulation Lab", text: "Phantom-head workstations with real dental units, one per student." },
-      { id: "L07_c", name: "Nursing Simulation Ward", text: "A full hospital ward with high-fidelity patient manikins." },
-      { id: "L07_d", name: "Surgical Skills Room", text: "Laparoscopic trainers and a simulated operating theatre." },
-      { id: "L07_e", name: "Computer Lab", text: "Workstations for data, research and digital health." },
+      { id: "L07_b", school: "CAU Dental School", name: "Dental Simulation Lab", text: "Phantom-head workstations with real dental units, one per student." },
+      { id: "L07_c", school: "CAU Medical School", name: "Nursing Simulation Ward", text: "A full hospital ward with high-fidelity patient manikins." },
+      { id: "L07_d", school: "CAU Medical School", name: "Best Simulation Center", text: "Laparoscopic trainers and a simulated operating theatre, so students practise long before their first patient." },
+      { id: "L07_e", school: "CAU Business School", name: "Certified Bloomberg Lab", text: "Bloomberg terminals for real market data, research and trading practice." },
     ],
   },
   10: {
@@ -660,11 +661,11 @@ const ZONES = {
   },
   11: {
     name: "Gym & Pool", short: "Gym & Pool", status: "Open",
-    lead: "A swimming pool, a multi-sport hall and a full gym under one roof.",
+    lead: "A swimming pool open to everyone, plus a multi-sport hall and a full gym under one roof.",
     pin: [1596, 567],
     poly: [[1532,545],[1590,527],[1660,560],[1660,590],[1610,608],[1532,575]],
     stops: [
-      { id: "L11_a", name: "Swimming Pool", text: "Competition lanes, spectator stands, open all year." },
+      { id: "L11_a", name: "Swimming Pool", text: "Competition lanes and spectator stands, open to everyone all year." },
       { id: "L11_b", name: "Sports Hall", text: "Volleyball, basketball and futsal, with tiered seating." },
       { id: "L11_c", name: "Gym", text: "Strength and cardio zones for every student." },
     ],
@@ -676,7 +677,7 @@ const ZONES = {
     poly: [[1491,512],[1535,495],[1591,516],[1591,540],[1545,558],[1491,535]],
     stops: [
       { id: "L12_a", name: "Edvent Hall", text: "A long glass-and-stone hall facing the main plaza." },
-      { id: "L12_b", name: "Main Hall", text: "Hundreds of seats, a stage and a full AV setup." },
+      { id: "L12_b", name: "Main Hall", text: "Hundreds of events a year and world-class speakers on one stage." },
     ],
   },
   13: {
@@ -690,26 +691,26 @@ const ZONES = {
     ],
   },
   6: {
-    name: "Design & Technology Building", short: "Design & Tech", status: "Next phase",
+    name: "Design & Technology Building", short: "Design & Technology", status: "Next phase",
     lead: "Architecture, design and engineering under one roof.",
     pin: [1235, 460],
     poly: [[1126,430],[1201,398],[1254,424],[1341,464],[1335,496],[1260,524],[1223,499],[1126,461]],
     stops: [
       { id: "L06_a", name: "Design & Technology Building", text: "Studios, workshops and labs around a green courtyard." },
-      { id: "L06_b", name: "Courtyard", text: "A reflecting pool and terraces for working outdoors." },
+      { id: "L06_b", name: "Built for ideas", text: "Our goal is the best space for students: not only lecture halls, but places to stay, meet, argue about ideas and create. Infrastructure like this is unique." },
       { id: "L06_c", name: "Innovation & Robotics Hall", text: "Robotics, prototypes and student projects on show." },
       { id: "L06_d", name: "Architecture Studio", text: "Desks, models and drawing boards on every floor." },
     ],
   },
   4: {
     name: "Student House", short: "Student House", status: "Next phase",
-    lead: "Library, food court and space to meet — the social heart of campus.",
+    lead: "A whole building just for students: events, conferences, celebrations and everything in between.",
     pin: [965, 390],
     poly: [[826,372],[860,357],[1000,357],[1050,350],[1105,370],[1105,425],[1000,425],[900,420],[826,420]],
     stops: [
       { id: "L04_a", name: "Student House", text: "A long, light-filled building on the central plaza." },
-      { id: "L04_b", name: "Library Atrium", text: "Four storeys of books around a sunlit stair." },
-      { id: "L04_c", name: "Food Court", text: "Lunch, coffee and long tables for everyone." },
+      { id: "L04_b", name: "Library Atrium", text: "A library unique in design and collection, with nothing like it in the region." },
+      { id: "L04_c", name: "Food Court", text: "The best brands, restaurants, cafés and food courts under one roof." },
     ],
   },
   8: {
@@ -728,13 +729,11 @@ const ZONES = {
     poly: [[1498,586],[1526,580],[1563,596],[1616,618],[1660,639],[1654,668],[1623,671],[1579,655],[1535,636],[1501,618]],
     stops: [
       { id: "L09_a", name: "Canteen & Library", text: "Canteen, media studio, chill zone and library in one building." },
-      { id: "L09_b", name: "Library", text: "Reading rooms, silent study and a help desk." },
-      { id: "L09_c", name: "Food Court", text: "Hot meals and coffee between classes." },
     ],
   },
   5: {
     name: "The Lake", short: "Lake", status: "Next phase",
-    lead: "A landscaped lake with a fountain and pavilion at the heart of campus.",
+    lead: "A lake with a fountain in the middle of campus. Seen one like it anywhere else?",
     pin: [740, 390],
     poly: [[682,381],[722,349],[797,351],[807,387],[785,418],[741,428],[669,418]],
     stops: [
@@ -752,14 +751,14 @@ const ZONES = {
     ],
   },
   1: {
-    name: "CAU Hospital", short: "Hospital", status: "Next phase",
-    lead: "A university hospital where students learn at the bedside.",
+    name: "CAU Hospital", short: "Hospital", status: "Opening 2027",
+    lead: "Built with Cleveland Clinic on its model of care: 120 beds and up to 269,000 patients a year.",
     pin: [258, 460],
     poly: [[147,404],[182,385],[322,385],[410,396],[413,471],[341,534],[210,534],[104,518],[104,478],[141,446]],
     stops: [
       { id: "L01_a", name: "CAU Hospital", text: "A garden hospital with terraces and fountains." },
-      { id: "L01_b", name: "Main Atrium", text: "A calm, light-filled welcome for every patient." },
-      { id: "L01_c", name: "Patient Suite", text: "Private rooms designed like a boutique hotel." },
+      { id: "L01_b", name: "Main Atrium", text: "Protocols, training and best practices from Cleveland Clinic, brought over from the US." },
+      { id: "L01_c", name: "Patient Suite", text: "Private rooms designed like a boutique hotel, care to Cleveland Clinic standards." },
       { id: "L01_d", name: "Restaurant", text: "Fresh food for patients, families and staff." },
     ],
   },
@@ -783,7 +782,7 @@ const ZONES = {
     ],
   },
 };
-const ROUTE = [7, 10, 11, 12, 13, 6, 4, 8, 9, 5, 3, 1, 2, 14];
+const ROUTE = [7, 10, 11, 12, 13, 6, 4, 8, 9, 5, 3, 1];
 const DEF = { eb: 'Campus map', num: '14', left: 'places on one campus',
   stats: [['Students', '2400+'], ['Professors', '216'], ['Programs', '18']] };
 const NS = 'http://www.w3.org/2000/svg', svgMap = $('#map'), hlC = $('#hlC'), hlG = $('#hlG'), mapWrap = $('#mapWrap');
@@ -852,7 +851,7 @@ $('#cBtn').addEventListener('click', () => { const b = hovered || selected; jump
    map -> building -> its stops inside -> back to the front -> next building ... -> back to the map.
    One unit = one screen of scroll. Every clip starts on the still it leaves and ends on the still it reaches. */
 const p2 = n => String(n).padStart(2, '0');
-const CHAP = { L07_a: '#chArrive', L07_c: '#chInside', L06_a: '#chSchools', L09_a: '#chNumbers', L08_a: '#chGlobal', L12_a: '#chQuote', L14_a: '#chAsk' };
+const CHAP = { L07_a: '#chArrive', L07_c: '#chInside', L06_a: '#chSchools', L09_a: '#chNumbers', L08_a: '#chGlobal', L12_a: '#chQuote' };
 const HERO = 1.1, CLIP_LEN = 1.05, HOLD = .6, HOLD_CH = 1.3, CUT = .45, END = 1.6;
 const FILM = []; let acc = 0;
 const add = o => { o.a = acc; acc += o.len; o.b = acc; o.i = FILM.length; FILM.push(o); return o; };
@@ -883,6 +882,11 @@ CH.push({ el: '#chEnd', r: [endSeg.a + .1, TOTAL + 1], noOut: true });
 CH.push({ el: '#sideInside', r: CH.find(c => c.el === '#chInside').r });
 CH.push({ el: '#sideEnd', r: [endSeg.a + .25, TOTAL + 1], noOut: true });
 CH.forEach(c => { c.node = $(c.el); c.v = -1; });
+CH.filter(c => c.hold && !c.stop).forEach(c => {
+  const w = document.createElement('p'); w.className = 'where';
+  const h = c.hold; w.textContent = h.st.school ? h.st.school + ' · ' + h.st.name : h.z.name;
+  c.node.prepend(w);
+});
 const fadeLen = c => Math.min((c.r[1] - c.r[0]) * .22, .35);
 const chOf = sel => CH.find(c => c.el === sel);
 const schools = $$('#chSchools li');
@@ -1053,7 +1057,7 @@ const loadPct = loading.querySelector('b') || loading.appendChild(document.creat
 function setRail(z) {
   if (z === railZ) return;
   const first = railZ === null; railZ = z;
-  const apply = () => { rNum.textContent = z === 'map' ? '00' : z === 'end' ? '15' : p2(z.i + 1); rLbl.textContent = z === 'map' ? 'Campus map' : z === 'end' ? 'Apply' : z.short; rNum.classList.remove('out'); rLbl.classList.remove('out'); };
+  const apply = () => { rNum.textContent = z === 'map' ? '00' : z === 'end' ? p2(BLOCKS.length + 1) : p2(z.i + 1); rLbl.textContent = z === 'map' ? 'Campus map' : z === 'end' ? 'Apply' : z.short; rNum.classList.remove('out'); rLbl.classList.remove('out'); };
   clearTimeout(railT);
   if (first || reduce) { apply(); return; }
   rNum.classList.add('out'); rLbl.classList.add('out'); railT = setTimeout(apply, 200);
@@ -1062,7 +1066,7 @@ let stopShown = null;
 const stopNode = $('#stopTxt'), sTag = $('#sTag'), sName = $('#sName'), sText = $('#sText');
 function fillStop(h) {
   if (h === stopShown) return; stopShown = h; if (!h) return;
-  sTag.textContent = h.z.short + (h.z.status && h.z.status !== 'Open' ? ' · ' + h.z.status : '');
+  sTag.textContent = h.st.school || (h.z.short + (h.z.status && h.z.status !== 'Open' ? ' · ' + h.z.status : ''));
   sName.textContent = h.si === 0 ? h.z.name : h.st.name;
   sText.textContent = h.si === 0 ? h.z.lead : h.st.text;
 }
@@ -1259,6 +1263,7 @@ FIRST.forEach(fetchClip); queue();
   if (f < 1) setTimeout(pre, 120);
   else { FILM.forEach(x => { if (x.t === 'hold') warmStill(x.still); }); }
 })();
+window.__film = () => FILM.filter(f => f.t === "hold").map(f => [f.still, +f.a.toFixed(2)]);
 window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loaded: [...store.values()].filter(e => e.done).length + '/' + CLIPS.length, vids: vids.map(v => v.key + ':' + v.readyState + ':' + (v.classList.contains('on') ? 'on' : '-')).join(' ') });
 })();
 </script>
