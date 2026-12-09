@@ -36,6 +36,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #still,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #still{object-fit:fill;transform-origin:56% 60%;will-change:transform}
 #cv{opacity:0;transition:opacity .35s var(--ease)}
+#live{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease;transform-origin:56% 60%;will-change:transform}
+#live.on{opacity:1}
+/* a few small birds crossing the sky now and then */
+#birds{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1s}
+#birds.on{opacity:1}
+#birds i{position:absolute;left:0;top:var(--y);width:calc(14px * var(--w));height:calc(6px * var(--w));animation:fly var(--d) linear var(--o) infinite}
+#birds i::before,#birds i::after{content:"";position:absolute;top:0;width:50%;height:100%;border-top:1.5px solid rgba(30,30,34,.55);border-radius:60% 60% 0 0;animation:flap .5s ease-in-out infinite alternate}
+#birds i::before{left:0;transform-origin:100% 100%}
+#birds i::after{right:0;transform-origin:0 100%;animation-delay:.05s}
+@keyframes fly{0%{transform:translate(-4vw,0)}50%{transform:translate(50vw,1.5vh)}100%{transform:translate(104vw,-1vh)}}
+@keyframes flap{from{transform:scaleY(1) rotate(-8deg)}to{transform:scaleY(.35) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#birds{display:none}}
 #cv.on{opacity:1}
 #shade{position:absolute;inset:0;pointer-events:none;background:rgba(28,24,26,.34);transition:background .6s}
 #shade::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,24,26,.35),rgba(28,24,26,0) 20%,rgba(28,24,26,0) 70%,rgba(28,24,26,.4))}
@@ -398,6 +410,8 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 <div id="stage">
   <div id="plane">
     <img id="still" alt="Aerial view of the campus">
+    <canvas id="live" aria-hidden="true"></canvas>
+    <div id="birds" aria-hidden="true"><i style="--y:9%;--d:34s;--w:.9;--o:-2s"></i><i style="--y:12%;--d:34s;--w:.7;--o:-3.1s"></i><i style="--y:7.5%;--d:34s;--w:.6;--o:-4.4s"></i><i style="--y:16%;--d:47s;--w:.8;--o:-21s"></i><i style="--y:18%;--d:47s;--w:.6;--o:-22.3s"></i></div>
     <canvas id="cv"></canvas>
     <svg id="hlC" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
     <svg id="hlG" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -918,8 +932,10 @@ function render() {
   if (s.k === null) {
     setCanvas(false); curClip = null; loading.classList.remove('show');
     still.style.transform = mapWrap.style.transform = hlC.style.transform = hlG.style.transform = reduce ? '' : `scale(${(1 + .08 * ease(t)).toFixed(4)})`;
+    live.xf(still.style.transform); live.show(t < .97);
     setFocus(narrow() && userF !== null ? userF : selected && narrow() ? clamp(selected.cx / 1000, .12, .88) : .56);
   } else {
+    live.show(false);
     const k = s.k === 'hold' ? 'c7' : s.k, ok = drawClip(k, s.k === 'hold' ? 1 : t);
     if (ok) setCanvas(true);
     loading.classList.toggle('show', !clips[k].ready);
@@ -1001,11 +1017,90 @@ function drawWave(now) {
 addEventListener('resize', sizeWave);
 sizeWave(); requestAnimationFrame(drawWave);
 
+/* ---------- living map: the drone still, gently alive (WebGL over the same frame, so clips still start and end on it) ----------
+   drifting cloud shadows, low mist on the lake, a slight shimmer on the water, and depth that follows the cursor or phone tilt.
+   It fades out the moment a fly-through starts, so the cut into the clip stays clean. */
+const live = (() => {
+  const cvs = $('#live'), birds = $('#birds');
+  const gl = !reduce && cvs.getContext('webgl', { premultipliedAlpha: false, antialias: false, alpha: false });
+  if (!gl) { cvs.remove(); return { show() {}, xf() {} }; }
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision mediump float;varying vec2 v;uniform sampler2D tx;uniform float t,asp;uniform vec2 m;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}
+  void main(){
+    float y=v.y, d=smoothstep(.22,1.,y);
+    vec2 c=vec2(.5)+(v-.5)*.982;                         /* tiny overscan so the edges never show */
+    c+=m*vec2(.0075,.004)*(d-.3);                         /* near ground and far mountains move apart */
+    vec3 s0=texture2D(tx,c).rgb;
+    float w=smoothstep(.012,.06,s0.b-s0.r)*smoothstep(.27,.33,y)*(1.-smoothstep(.55,.62,s0.g+s0.b-s0.r)); /* bluish, low areas = water */
+    c+=w*vec2(sin(y*620.+t*1.3+sin(v.x*38.+t*.6)*2.),cos(y*410.-t*1.1))*.00055;
+    vec3 col=texture2D(tx,c).rgb;
+    vec2 q=v*vec2(asp,1.);
+    float cl=fb(q*1.6+vec2(t*.011,t*.0045));             /* cloud shadows drifting over the island */
+    col*=1.-smoothstep(.52,.76,cl)*.17*smoothstep(.3,.45,y);
+    col*=1.+smoothstep(.42,.25,cl)*.05*smoothstep(.3,.45,y);
+    float sp=pow(n(q*vec2(220.,90.)+vec2(t*.6,0.)),18.)*w*1.4; /* glints on the water */
+    col+=sp*vec3(1.,.96,.88);
+    float band=smoothstep(.2,.3,y)*(1.-smoothstep(.36,.5,y));  /* low mist on the lake */
+    float mi=fb(q*vec2(2.4,7.)+vec2(t*.016,0.));
+    col=mix(col,vec3(.84,.86,.88),smoothstep(.35,.75,mi)*.2*band);
+    gl_FragColor=vec4(col,1.);
+  }`;
+  const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+  let pr;
+  try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr); }
+  catch (e) { console.warn('live map', e); cvs.remove(); return { show() {}, xf() {} }; }
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const U = k => gl.getUniformLocation(pr, k), uT = U('t'), uA = U('asp'), uM = U('m');
+  let tex = null, vis = false, loop = 0, mx = 0, my = 0, tx = 0, ty = 0;
+  function upload() {
+    try {
+      tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, still);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (vis) start();
+    } catch (e) { console.warn('live map texture', e); tex = null; cvs.remove(); }
+  }
+  if (still.complete && still.naturalWidth) upload(); else still.addEventListener('load', upload, { once: true });
+  function size() {
+    const r = plane.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.round(Math.min(r.width * k, 2048)), h = Math.round(w * 9 / 16);
+    if (cvs.width !== w) { cvs.width = w; cvs.height = h; gl.viewport(0, 0, w, h); }
+  }
+  addEventListener('resize', size);
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = clamp(e.gamma / 25, -1, 1); ty = clamp((e.beta - 45) / 25, -1, 1); }, { passive: true });
+  const t0 = performance.now();
+  function frame(now) {
+    loop = 0; if (!vis || !tex || document.hidden) return;
+    mx += (tx - mx) * .05; my += (ty - my) * .05;
+    gl.uniform1f(uT, (now - t0) / 1000); gl.uniform1f(uA, 16 / 9); gl.uniform2f(uM, mx, my);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (!cvs.classList.contains('on')) cvs.classList.add('on');
+    loop = requestAnimationFrame(frame);
+  }
+  function start() { size(); if (!loop) loop = requestAnimationFrame(frame); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && vis) start(); });
+  return {
+    show(on) {
+      if (on === vis) return; vis = on;
+      birds.classList.toggle('on', on);
+      if (on) start(); else cvs.classList.remove('on');
+    },
+    xf(s) { cvs.style.transform = s; }
+  };
+})();
+
 /* ---------- boot: show the page first, then load the clips ---------- */
 sizeTrack(); layout();
 paintCard(null); setBtn(); paintHL();
 T = P = readScroll(); render();
-still.src = AERIAL;
+still.crossOrigin = 'anonymous'; still.src = AERIAL;
 const ready = () => document.body.classList.add('ready');
 const PRE = window.PRE || { set() {}, onDone(cb) { cb(); } };
 PRE.onDone(ready);
