@@ -1020,6 +1020,15 @@ function seek(v, f) {
   const d = v.duration || 5.04, at = clamp(f) * (d - .045);
   if (!v.seeking && Math.abs(v.currentTime - at) > .015) { v.currentTime = at; }
 }
+/* phones: where the interest sits in each frame (0 = left edge, 1 = right edge); the crop follows it through the flight */
+const FOC = { L07_a: .45, L07_b: .55, L07_c: .45, L07_d: .6, L07_e: .45, L10_a: .45, L10_c: .5, L10_d: .45, L11_a: .55, L12_a: .4,
+  L13_a: .45, L13_b: .65, L06_d: .55, L04_a: .45, L08_a: .45, L03_a: .55, L01_a: .4, L01_c: .6 };
+const MAPF = () => userF !== null ? userF : .7;
+function focOf(id) {
+  if (id === 'map') return MAPF();
+  const c = FOC[id] ?? .5, v = Math.min(1, innerWidth / (innerHeight * 16 / 9));
+  return v >= 1 ? .5 : clamp((c - v / 2) / (1 - v));
+}
 function paintFilm(it, t) {
   let showV = null;
   if (it.t === 'clip') {
@@ -1136,7 +1145,9 @@ function render() {
     const o = bindVid(CLIPS[0].n, null); if (o && o.readyState >= 1) seek(o, 0);
   } else {
     live.show(false); film.classList.add('on');
-    setFocus(it.t === 'clip' && it.from === 'map' ? .7 + (.5 - .7) * ease(t) : .5);
+    const fa = it.t === 'hold' || it.t === 'back' ? focOf(it.still) : it.t === 'end' ? MAPF() : focOf(it.from), fb = it.t === 'clip' || it.t === 'cut' ? focOf(it.to) : fa;
+    const k = it.t === 'clip' || it.t === 'cut' ? (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2) : 0;
+    setFocus(fa + (fb - fa) * k);
     paintFilm(it, t);
   }
   const e = clamp((P - endSeg.a) / .5);
