@@ -298,8 +298,10 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 @keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.spk .w1,.spk .w2{animation:none}}
 /* header logo: no divider line, about half the old size */
+.lg{display:block;position:relative;aspect-ratio:1093/142;overflow:hidden}
+.lg img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 .logo .lg{padding:0;border:0;height:17px}
-@media (max-width:1000px){.logo .lg{aspect-ratio:376/142;height:16px}}
+@media (max-width:1000px){.logo .lg{aspect-ratio:1093/142;height:14px}}
 
 /* numbered dots on the campus blocks */
 #planeTop{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s var(--ease)}
