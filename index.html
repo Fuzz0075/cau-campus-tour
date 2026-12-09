@@ -1109,10 +1109,11 @@ function paintFilm(it, t) {
 /* ---------- plane: 16:9 frame that covers the viewport ---------- */
 let focus = .5, wantF = .5, userF = null;
 const narrow = () => innerWidth / innerHeight < 1;
+const SPLIT = false; // phones: split screen was tried and rolled back (Ivan), smart crop stays
 let splitK = 0;
 const splitY = () => Math.max(78, Math.round(innerHeight * .1));
 function setSplit(k) {
-  k = narrow() ? clamp(k) : 0;
+  k = SPLIT && narrow() ? clamp(k) : 0;
   if (Math.abs(k - splitK) < .001 && !(k === 0 && splitK !== 0)) return;
   splitK = k; document.body.classList.toggle('split', k > .5);
   document.documentElement.style.setProperty('--splitTop', (splitY() + innerWidth * 9 / 16 + 26) + 'px');
