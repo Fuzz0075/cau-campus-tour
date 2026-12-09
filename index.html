@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2560&amp;q=85">
+<link rel="preload" as="image" href="media/stills/00_map_1920.jpg">
 <style>
 /*
   VOICE   calm, architectural, unhurried (after floema.com)
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* stage */
-#stage{position:fixed;inset:0;overflow:hidden;z-index:0;background:var(--ink)}
+#stage{position:fixed;inset:0;overflow:hidden;overflow:clip;z-index:0;background:var(--ink)}
 #plane{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s var(--ease)}
 #still,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #still{object-fit:fill;transform-origin:56% 60%;will-change:transform}
@@ -286,7 +286,7 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
 html.pre-lock,html.pre-lock body{overflow:hidden}
 #pre{position:fixed;inset:0;z-index:100;background:#0a0909;overflow:hidden;transition:transform 1.2s cubic-bezier(.76,0,.24,1)}
 #pre.out{transform:translateY(-100%)}
-#pre .ph{position:absolute;inset:-8%;background:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&w=1280&q=70") center/cover no-repeat;filter:blur(30px) brightness(.42) saturate(.85);transform:translate3d(var(--px,0),var(--py,0),0) scale(1.08);transition:opacity 1.6s ease;opacity:0;will-change:transform}
+#pre .ph{position:absolute;inset:-8%;background:url("media/stills/00_map_1920.jpg") center/cover no-repeat;filter:blur(30px) brightness(.42) saturate(.85);transform:translate3d(var(--px,0),var(--py,0),0) scale(1.08);transition:opacity 1.6s ease;opacity:0;will-change:transform}
 #pre .ph.on{opacity:1}
 #pre .lt{position:absolute;inset:0;background:radial-gradient(38vmax 38vmax at var(--lx,50%) var(--ly,45%),rgba(255,214,170,.20),rgba(255,214,170,0) 70%);mix-blend-mode:screen;pointer-events:none}
 #pre .vg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,rgba(10,9,9,0) 40%,rgba(10,9,9,.85) 100%),linear-gradient(180deg,rgba(10,9,9,.55),rgba(10,9,9,0) 25%,rgba(10,9,9,0) 70%,rgba(10,9,9,.7))}
@@ -351,7 +351,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 .bdot.sel::before{background:var(--accent);box-shadow:0 0 0 4px rgba(240,98,60,.3),0 2px 10px rgba(0,0,0,.35)}
 .bdot.sel i{border-color:var(--accent)}
 .bdot.sel span{background:var(--ink);color:#fff}
-.bdot.sel span::before{content:'Your school · ';color:rgba(255,255,255,.6)}
+
 .bdot.sel span::after{background:var(--ink)}
 @keyframes bping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bdot i{animation:none;opacity:.4}}
@@ -370,6 +370,58 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
   #heroCard .num,#heroCard .left,#heroCard hr,#heroCard .stats{display:none}
   #heroCard .btn{margin-top:10px}
 }
+
+/* campus map hotspots: soft accent glow on the hovered building */
+#hlC polygon{fill:#F0623C;filter:blur(3px)}
+#hlG polygon{fill:#c4502c;opacity:.32;filter:blur(6px)}
+#map polygon.hit{fill:transparent;cursor:pointer;pointer-events:auto}
+/* desktop: compact glass card bottom-right, below the buildings */
+@media (min-width:1001px){
+  #heroCard{width:min(340px,26vw);padding:14px 18px 14px}
+  #heroCard h3{display:none}
+  #heroCard .num{font-size:44px;margin-top:4px}
+  #heroCard hr{margin:10px 0 8px}
+  #heroCard .btn{height:40px;margin-top:12px}
+}
+#cStats.sm{grid-template-columns:1fr}
+#cStats.sm div{min-width:0}
+#cStats.sm dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* fly-through layer */
+html.touring,html.touring body{overflow:hidden}
+#tour{position:fixed;inset:0;z-index:6;overflow:hidden;background:#0d0b0c;opacity:0;visibility:hidden;transition:opacity .26s ease,visibility 0s linear .26s}
+#tour.on{opacity:1;visibility:visible;transition:opacity .26s ease}
+#tour .cam{position:absolute;left:0;top:0;transform-origin:50% 50%;scale:1.0183} /* same tiny overscan as the living map */
+#tour .st,#tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+#tour video{z-index:3;opacity:0}
+#tour .tshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,16,18,.35),rgba(20,16,18,0) 22%,rgba(20,16,18,0) 60%,rgba(20,16,18,.45))}
+.tmap{position:absolute;left:var(--pad);top:clamp(16px,2.2vw,26px);display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:19px;color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;
+  background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.38);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);transition:background .3s}
+.tmap svg{width:15px;height:15px}
+.tmap:hover{background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(255,255,255,.14))}
+.tcard{position:absolute;left:var(--pad);bottom:var(--pad);width:min(380px,calc(100vw - var(--pad)*2));padding:18px 20px 18px;border-radius:18px;color:#fff;
+  background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(10,8,10,.25);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);opacity:0;transform:translateY(14px);transition:opacity .45s var(--ease),transform .6s var(--ease);pointer-events:none}
+.tcard.in{opacity:1;transform:none;pointer-events:auto}
+.tcard .k{font-size:13px;color:rgba(255,255,255,.7)}
+.tcard h2{font-size:clamp(24px,2.2vw,32px);font-weight:500;letter-spacing:-.02em;line-height:1.1;margin-top:10px}
+.tcard p{font-size:15px;line-height:1.45;color:rgba(255,255,255,.85);margin-top:10px}
+.tnav{display:flex;align-items:center;gap:12px;margin-top:16px}
+.tprev{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);cursor:pointer;flex:none}
+.tprev svg{width:15px;height:15px}
+.tprev:disabled{opacity:.3;cursor:default}
+.tdots{display:flex;gap:6px;flex-wrap:wrap}
+.tdots button{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);cursor:pointer;padding:0}
+.tdots button.on{background:#fff}
+.tcard .btn.solid{background:#fff;color:var(--ink);cursor:pointer}
+.tcard .btn.solid:hover{background:var(--yellow)}
+.tcard .btn svg{width:15px;height:15px}
+#tour.busy .tmap{opacity:.5;pointer-events:none}
+.tload{position:absolute;left:50%;bottom:calc(var(--pad) + 20px);transform:translate(-50%,10px);display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:12px;color:#fff;font-size:13px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .3s,transform .4s var(--ease);pointer-events:none}
+.tload.show{opacity:1;transform:translate(-50%,0)}
+.tload i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:1000px){.tcard{padding:16px 16px}.tcard p{font-size:14px}}
 </style>
 </head>
 <body>
@@ -425,10 +477,10 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
     <canvas id="live" aria-hidden="true"></canvas>
     <div id="birds" aria-hidden="true"><i style="--y:9%;--d:34s;--w:.9;--o:-2s"></i><i style="--y:12%;--d:34s;--w:.7;--o:-3.1s"></i><i style="--y:7.5%;--d:34s;--w:.6;--o:-4.4s"></i><i style="--y:16%;--d:47s;--w:.8;--o:-21s"></i><i style="--y:18%;--d:47s;--w:.6;--o:-22.3s"></i></div>
     <canvas id="cv"></canvas>
-    <svg id="hlC" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <svg id="hlG" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg id="hlC" class="hl" viewBox="0 0 2000 1125" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg id="hlG" class="hl" viewBox="0 0 2000 1125" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div id="mapWrap">
-      <svg id="map" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-label="Campus map: choose a school"></svg>
+      <svg id="map" viewBox="0 0 2000 1125" preserveAspectRatio="none" aria-label="Campus map: choose a school"></svg>
       <div id="pinA" class="anchor">
         <div id="pin"><div class="ring"></div>
           <svg class="pinbody" viewBox="0 0 38 52"><path d="M19 1C9 1 1 9 1 19c0 13 18 31 18 31s18-18 18-31C37 9 29 1 19 1z" fill="#F0623C" stroke="#f58a6a" stroke-width="1"/><circle cx="19" cy="18.5" r="7" fill="#fff"/></svg>
@@ -460,16 +512,16 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
     <div class="txt">
       <span class="tg rv" style="--d:.05s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 14.5s5-4.4 5-8.2A5 5 0 0 0 3 6.3c0 3.8 5 8.2 5 8.2z"/><circle cx="8" cy="6.3" r="1.8"/></svg>Campus map</span>
       <h1 class="rv" style="--d:.15s">Your future starts here.</h1>
-      <p class="lead rv" style="--d:.2s">Pick a school on the map, then scroll to walk the campus.</p>
+      <p class="lead rv" style="--d:.2s">Tap a building to fly in, or scroll to see the university.</p>
       <p class="explore rv" style="--d:.25s">Scroll to explore ↓</p>
     </div>
     <p id="mapHint"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2 1 6l4 4M19 2l4 4-4 4M1 6h22"/></svg>Drag to look around</p>
     <aside id="heroCard" class="wcard" aria-live="polite">
       <div class="swap" id="sw">
         <div class="top"><span class="k" id="cEb">Campus map</span><span class="k">Tashkent</span></div>
-        <h3>Choose your school</h3>
-        <p class="num" id="cNum">6</p>
-        <p class="left"><span class="dot"></span><span id="cLeft">schools on one campus</span></p>
+        <h3>Choose a place</h3>
+        <p class="num" id="cNum">14</p>
+        <p class="left"><span class="dot"></span><span id="cLeft">places on one campus</span></p>
         <hr>
         <dl class="stats" id="cStats"></dl>
       </div>
@@ -551,6 +603,20 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
   <aside id="sideEnd" class="side wcard ch"><div><h4>Talk to admissions</h4><p>+998 71 208-12-34</p><a href="https://t.me/centralasianuni" target="_blank" rel="noopener">Telegram ↗</a></div><span class="cover ph op"><img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_2xisul3TyiWEdLllsID5WbfTfXg%2Fhf_20261209_095750_8b597956-71cc-41a9-baaa-e232060f41c1.png&w=360&q=80" alt="Admissions advisor on a call" loading="lazy" decoding="async"></span></aside>
 </div>
 
+<div id="tour" aria-hidden="true">
+  <div class="cam"><img class="st" alt=""><img class="st" alt=""><video muted playsinline preload="auto"></video></div>
+  <div class="tshade"></div>
+  <button type="button" class="tmap" id="tMap"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7.5 3.5 3 8l4.5 4.5"/></svg>Campus map</button>
+  <aside class="tcard" aria-live="polite">
+    <span class="k" id="tZone"></span>
+    <h2 id="tName"></h2>
+    <p id="tText"></p>
+    <div class="tnav"><button type="button" class="tprev" id="tPrev" aria-label="Previous stop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7.5 3.5 3 8l4.5 4.5"/></svg></button><span class="tdots" id="tDots"></span></div>
+    <button type="button" class="btn solid" id="tNext"></button>
+  </aside>
+  <div class="tload" id="tLoad"><i></i>Loading the flight</div>
+</div>
+
 <main id="track" aria-hidden="true"></main>
 
 <footer>
@@ -575,16 +641,12 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 (() => {
 const H = u => 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(u) + '&w=2560&q=85';
 const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
-const AERIAL = H(CDN + 'hf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png');
+const AERIAL = innerWidth < 1100 ? 'media/stills/00_map_1920.jpg' : 'media/stills/00_map.jpg';
 /* chained clips: each starts on the previous clip's last frame */
+/* chapter backdrops: frames from the campus visual pack */
 const CLIP = {
-  c1: CDN + 'hf_20261127_015442_3d710d97-7388-4ae9-9a95-cc9f099b5d81.mp4',
-  c2: CDN + 'hf_20261127_015919_87269a3f-4b22-4b74-9e8c-dddf529cb804.mp4',
-  c3: CDN + 'hf_20261127_020218_319a79ea-39d5-4619-8b31-8c5553b59359.mp4',
-  c4: CDN + 'hf_20261127_043346_fbb4bce0-f168-4c0f-9c93-b047061c52ff.mp4',
-  c5: CDN + 'hf_20261127_043629_834a27b9-5a57-469e-a386-288ee61f33f5.mp4',
-  c6: CDN + 'hf_20261127_043923_76713476-71d3-43e2-8d21-e4febe7cd0a2.mp4',
-  c7: CDN + 'hf_20261127_021542_785aead1-23da-4d25-84df-a9660b41a691.mp4'
+  c1: 'media/stills/L08_a_1920.jpg', c2: 'media/stills/L06_a_1920.jpg', c3: 'media/stills/L04_b_1920.jpg', c4: 'media/stills/L07_b_1920.jpg',
+  c5: 'media/stills/L03_b_1920.jpg', c6: 'media/stills/L09_a_1920.jpg', c7: 'media/stills/L12_a_1920.jpg'
 };
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -631,61 +693,191 @@ let P = 0, T = 0, raf = 0;
 const goTo = c => scrollTo({ top: (c.noIn ? 0 : c.r[0] + fadeLen(c) + .05) * unit, behavior: reduce ? 'auto' : 'smooth' });
 $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(CH[+a.dataset.go]); }));
 
-/* ---------- campus map: blocks on the aerial (viewBox 1000 x 565.5): [cx, cy, w, h] ---------- */
-const BLOCKS = [
-  { id: 'medicine', school: 'Medicine', name: 'Medical School', num: 2, left: 'programs, M.D. and residency',
-    stats: [['Degree', 'M.D.'], ['Partner', 'Cleveland Clinic Connected'], ['Also', 'Family Medicine Residency']],
-    houses: [[482,337,56,37],[522,398,52,45]] },
-  { id: 'dentistry', school: 'Dentistry', name: 'Dental School', num: 1, left: 'five-year DDS program',
-    stats: [['Degree', 'DDS'], ['Length', '5 years'], ['Focus', 'Implantology, laser dentistry']],
-    houses: [[574,340,56,34],[585,400,63,45]] },
-  { id: 'engineering', school: 'Engineering', name: 'Engineering School', num: 3, left: "bachelor's programs",
-    stats: [['Industrial', 'B.S.'], ['Biomedical', 'B.S.'], ['Computer Sci.', 'B.S.']],
-    houses: [[663,353,67,41],[715,348,41,26]] },
-  { id: 'architecture', school: 'Architecture & Design', name: 'Architecture & Design School', num: 1, left: "bachelor's program",
-    stats: [['Degree', 'B.S.'], ['Format', 'Studio-based'], ['Focus', 'Real-world projects']],
-    houses: [[317,340,86,48],[382,337,41,34]] },
-  { id: 'business', school: 'Business', name: 'Business School', num: 5, left: "bachelor's programs, plus an MBA",
-    stats: [['Dual degree', 'CBS Copenhagen'], ['Learning', 'Case-based'], ['Graduate', 'Professional MBA']],
-    houses: [[332,290,45,22],[414,305,26,22],[436,298,33,22],[492,285,41,30]] },
-  { id: 'hospitality', school: 'Hospitality Management & Tourism', short: 'Hospitality', name: 'Hospitality & Tourism School', num: 1, left: 'dual-diploma program',
-    stats: [['Dual diploma', 'HTMi Switzerland'], ['Practice', 'Hilton Tashkent'], ['Degree', 'B.S.']],
-    houses: [[596,281,37,22],[667,283,45,26],[693,314,30,19]] }
-];
-const DEF = { eb: 'Campus map', num: '6', left: 'schools on one campus',
+/* ---------- campus map: the 14 places of the generalplan (hotspots in a 2000 x 1125 space over the 16:9 frame) ---------- */
+const ZONES = {
+  7: {
+    name: "Healthcare Building", short: "Healthcare", status: "Open",
+    lead: "Where future doctors and dentists train — simulation first, from the first year.",
+    pin: [1400, 550],
+    poly: [[1301,527],[1372,489],[1426,508],[1426,530],[1498,549],[1498,580],[1438,611],[1398,605],[1310,555]],
+    stops: [
+      { id: "L07_a", name: "Healthcare Building", text: "Four floors of clinical classrooms, labs and simulation centres." },
+      { id: "L07_b", name: "Dental Simulation Lab", text: "Phantom-head workstations with real dental units, one per student." },
+      { id: "L07_c", name: "Nursing Simulation Ward", text: "A full hospital ward with high-fidelity patient manikins." },
+      { id: "L07_d", name: "Surgical Skills Room", text: "Laparoscopic trainers and a simulated operating theatre." },
+      { id: "L07_e", name: "Computer Lab", text: "Workstations for data, research and digital health." },
+    ],
+  },
+  10: {
+    name: "Sports Fields", short: "Sports", status: "Open",
+    lead: "Football, basketball, tennis, two padel courts and volleyball — all on campus.",
+    pin: [1690, 600],
+    poly: [[1648,530],[1710,555],[1766,586],[1735,605],[1691,649],[1610,649],[1604,621],[1654,574]],
+    stops: [
+      { id: "L10_a", name: "Football Pitch", text: "Full-size artificial pitch with floodlights." },
+      { id: "L10_b", name: "Basketball Court", text: "Outdoor court in the heart of the sports zone." },
+      { id: "L10_c", name: "Tennis & Padel", text: "Hard courts for tennis and two padel courts." },
+      { id: "L10_d", name: "Volleyball Court", text: "Fenced court next to the sports building." },
+    ],
+  },
+  11: {
+    name: "Gym & Pool", short: "Gym & Pool", status: "Open",
+    lead: "A swimming pool, a multi-sport hall and a full gym under one roof.",
+    pin: [1596, 567],
+    poly: [[1532,545],[1590,527],[1660,560],[1660,590],[1610,608],[1532,575]],
+    stops: [
+      { id: "L11_a", name: "Swimming Pool", text: "Competition lanes, spectator stands, open all year." },
+      { id: "L11_b", name: "Sports Hall", text: "Volleyball, basketball and futsal, with tiered seating." },
+      { id: "L11_c", name: "Gym", text: "Strength and cardio zones for every student." },
+    ],
+  },
+  12: {
+    name: "Edvent Hall", short: "Edvent Hall", status: "Open",
+    lead: "Graduations, congresses and concerts — the campus stage.",
+    pin: [1541, 524],
+    poly: [[1491,512],[1535,495],[1591,516],[1591,540],[1545,558],[1491,535]],
+    stops: [
+      { id: "L12_a", name: "Edvent Hall", text: "A long glass-and-stone hall facing the main plaza." },
+      { id: "L12_b", name: "Main Hall", text: "Hundreds of seats, a stage and a full AV setup." },
+    ],
+  },
+  13: {
+    name: "Dormitory", short: "Dormitory", status: "Open",
+    lead: "Live on campus, minutes from every class.",
+    pin: [1728, 528],
+    poly: [[1657,489],[1685,486],[1798,530],[1800,558],[1773,574],[1657,530]],
+    stops: [
+      { id: "L13_a", name: "Dormitory", text: "Six floors of student residences." },
+      { id: "L13_b", name: "Student Room", text: "Hotel-standard rooms, quiet and bright." },
+    ],
+  },
+  6: {
+    name: "Design & Technology Building", short: "Design & Tech", status: "Next phase",
+    lead: "Architecture, design and engineering under one roof.",
+    pin: [1235, 460],
+    poly: [[1126,430],[1201,398],[1254,424],[1341,464],[1335,496],[1260,524],[1223,499],[1126,461]],
+    stops: [
+      { id: "L06_a", name: "Design & Technology Building", text: "Studios, workshops and labs around a green courtyard." },
+      { id: "L06_b", name: "Courtyard", text: "A reflecting pool and terraces for working outdoors." },
+      { id: "L06_c", name: "Innovation & Robotics Hall", text: "Robotics, prototypes and student projects on show." },
+      { id: "L06_d", name: "Architecture Studio", text: "Desks, models and drawing boards on every floor." },
+    ],
+  },
+  4: {
+    name: "Student House", short: "Student House", status: "Next phase",
+    lead: "Library, food court and space to meet — the social heart of campus.",
+    pin: [965, 390],
+    poly: [[826,372],[860,357],[1000,357],[1050,350],[1105,370],[1105,425],[1000,425],[900,420],[826,420]],
+    stops: [
+      { id: "L04_a", name: "Student House", text: "A long, light-filled building on the central plaza." },
+      { id: "L04_b", name: "Library Atrium", text: "Four storeys of books around a sunlit stair." },
+      { id: "L04_c", name: "Food Court", text: "Lunch, coffee and long tables for everyone." },
+    ],
+  },
+  8: {
+    name: "Healthcare & Education Group Building", short: "Group HQ", status: "Open",
+    lead: "Home of the CAU healthcare and education group.",
+    pin: [1530, 685],
+    poly: [[1480,665],[1520,640],[1583,650],[1583,700],[1560,728],[1490,722],[1478,700]],
+    stops: [
+      { id: "L08_a", name: "Healthcare & Education Group Building", text: "The CAU letters at the entrance welcome every guest." },
+    ],
+  },
+  9: {
+    name: "Canteen & Library", short: "Canteen & Library", status: "Open",
+    lead: "Canteen, media studio, chill zone and library.",
+    pin: [1580, 625],
+    poly: [[1498,586],[1526,580],[1563,596],[1616,618],[1660,639],[1654,668],[1623,671],[1579,655],[1535,636],[1501,618]],
+    stops: [
+      { id: "L09_a", name: "Canteen & Library", text: "Canteen, media studio, chill zone and library in one building." },
+      { id: "L09_b", name: "Library", text: "Reading rooms, silent study and a help desk." },
+      { id: "L09_c", name: "Food Court", text: "Hot meals and coffee between classes." },
+    ],
+  },
+  5: {
+    name: "The Lake", short: "Lake", status: "Next phase",
+    lead: "A landscaped lake with a fountain and pavilion at the heart of campus.",
+    pin: [740, 390],
+    poly: [[682,381],[722,349],[797,351],[807,387],[785,418],[741,428],[669,418]],
+    stops: [
+      { id: "L05_a", name: "The Lake", text: "Walking paths, willows and a wave-shaped pavilion." },
+    ],
+  },
+  3: {
+    name: "CAEx Expo Center", short: "CAEx", status: "Open",
+    lead: "Congresses, exhibitions and forums — home of The Health of the Nation.",
+    pin: [740, 520],
+    poly: [[622,456],[676,449],[907,468],[904,565],[879,602],[569,590],[572,546],[610,534]],
+    stops: [
+      { id: "L03_a", name: "CAEx Expo Center", text: "A terracotta arcade facing the city highway." },
+      { id: "L03_b", name: "Expo Hall", text: "A column-free hall for thousands of guests." },
+    ],
+  },
+  1: {
+    name: "CAU Hospital", short: "Hospital", status: "Next phase",
+    lead: "A university hospital where students learn at the bedside.",
+    pin: [258, 460],
+    poly: [[147,404],[182,385],[322,385],[410,396],[413,471],[341,534],[210,534],[104,518],[104,478],[141,446]],
+    stops: [
+      { id: "L01_a", name: "CAU Hospital", text: "A garden hospital with terraces and fountains." },
+      { id: "L01_b", name: "Main Atrium", text: "A calm, light-filled welcome for every patient." },
+      { id: "L01_c", name: "Patient Suite", text: "Private rooms designed like a boutique hotel." },
+      { id: "L01_d", name: "Restaurant", text: "Fresh food for patients, families and staff." },
+    ],
+  },
+  2: {
+    name: "Future Medical School", short: "Medical School", status: "Next phase",
+    lead: "The new Medical & Dental school: 7 floors, 39,912 m².",
+    pin: [530, 330],
+    poly: [[423,321],[504,290],[629,291],[635,343],[579,346],[535,371],[429,371]],
+    stops: [
+      { id: "L02_a", name: "Future Medical School", text: "Two linked wings beside the campus lake." },
+      { id: "L02_b", name: "Entrance Plaza", text: "Seven floors of teaching, labs and clinics." },
+    ],
+  },
+  14: {
+    name: "Future Campus", short: "Future", status: "Coming soon",
+    lead: "The next chapter of the campus is already being drawn.",
+    pin: [1745, 432],
+    poly: [[1569,414],[1654,368],[1773,399],[1766,430],[1804,421],[1923,461],[1916,496],[1854,499],[1773,468],[1679,474],[1569,439]],
+    stops: [
+      { id: "L14_a", name: "Future Campus", text: "New buildings are on the drawing board right now. Stay tuned." },
+    ],
+  },
+};
+const ROUTE = [7, 10, 11, 12, 13, 6, 4, 8, 9, 5, 3, 1, 2, 14];
+const DEF = { eb: 'Campus map', num: '14', left: 'places on one campus',
   stats: [['Students', '2400+'], ['Professors', '216'], ['Programs', '18']] };
 const NS = 'http://www.w3.org/2000/svg', svgMap = $('#map'), hlC = $('#hlC'), hlG = $('#hlG'), mapWrap = $('#mapWrap');
 /* markers sit above the darkening shade so they stay crisp white */
 const planeTop = $('#planeTop'); planeTop.append(mapWrap);
-const rects = (b, cls) => { const g = document.createElementNS(NS, 'g'); b.houses.forEach(([cx, cy, w, hh]) => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', cx - w / 2); r.setAttribute('y', cy - hh / 2); r.setAttribute('width', w); r.setAttribute('height', hh); r.setAttribute('rx', hh * .3); if (cls) r.setAttribute('class', cls); g.append(r); }); return g; };
+const poly = (z, cls) => { const p = document.createElementNS(NS, 'polygon'); p.setAttribute('points', z.poly.map(q => q.join(',')).join(' ')); if (cls) p.setAttribute('class', cls); return p; };
 let selected = null, hovered = null, swapT;
-const LBL = { medicine: 'Medicine', dentistry: 'Dentistry', engineering: 'Engineering', architecture: 'Architecture', business: 'Business', hospitality: 'Hospitality' };
-BLOCKS.forEach((b, i) => {
-  b.i = i;
-  const xs = b.houses.map(h => h[0]); b.cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const top = b.houses.reduce((m, h) => (h[1] - h[3] / 2 < m[1] - m[3] / 2 ? h : m), b.houses[0]);
-  b.pin = [top[0], top[1] - top[3] / 2 + 4];
-  b.gC = rects(b); b.gG = rects(b); hlC.append(b.gC); hlG.append(b.gG);
-  const hit = rects(b, 'hit'); svgMap.append(hit);
+const BLOCKS = ROUTE.map((id, i) => Object.assign(ZONES[id], { id, i }));
+BLOCKS.forEach(b => {
+  b.cx = b.pin[0] / 2;
+  const gC = document.createElementNS(NS, 'g'), gG = document.createElementNS(NS, 'g');
+  gC.append(poly(b)); gG.append(poly(b)); b.gC = gC; b.gG = gG; hlC.append(gC); hlG.append(gG);
+  const hit = poly(b, 'hit'); svgMap.append(hit);
   hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(b); });
   hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover(null); });
-  hit.addEventListener('click', () => select(b));
-  /* a quiet marker with the school name on every block, so it is obvious what to tap */
-  const cy = b.houses.reduce((a, h) => a + h[1], 0) / b.houses.length;
+  hit.addEventListener('click', () => pick(b));
+  /* a quiet white point with the place name */
   const dot = document.createElement('button'); dot.type = 'button'; dot.className = 'bdot';
-  dot.setAttribute('aria-label', 'Choose ' + b.school); dot.innerHTML = `<i></i><span>${LBL[b.id]}</span>`;
-  dot.style.left = (b.cx / 10) + '%'; dot.style.top = (cy / 5.655) + '%';
-  dot.addEventListener('click', () => select(b));
+  dot.setAttribute('aria-label', 'Fly to ' + b.name); dot.innerHTML = `<i></i><span>${b.short}</span>`;
+  dot.style.left = (b.pin[0] / 20) + '%'; dot.style.top = (b.pin[1] / 11.25) + '%';
+  dot.addEventListener('click', () => pick(b));
   dot.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(b); });
   dot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover(null); });
   mapWrap.append(dot); b.dot = dot;
 });
 function paintHL() {
   const act = hovered || selected;
-  BLOCKS.forEach(b => [b.gC, b.gG].forEach(g => { g.classList.toggle('on', b === act); g.classList.toggle('idle', !act); }));
+  BLOCKS.forEach(b => [b.gC, b.gG].forEach(g => { g.classList.toggle('on', b === act); g.classList.toggle('idle', false); }));
 }
 function paintCard(b) {
-  const d = b ? { eb: 'Block 0' + (b.i + 1) + ' · ' + b.name, num: String(b.num), left: b.left, stats: b.stats, sm: true } : DEF;
+  const d = b ? { eb: b.short + ' · ' + b.status, num: String(b.stops.length), left: b.name,
+    stats: [['Inside', b.stops.length > 1 ? b.stops.slice(1).map(s => s.name).join(' · ') : b.lead]], sm: true } : DEF;
   $('#cEb').textContent = d.eb; $('#cNum').textContent = d.num; $('#cLeft').textContent = d.left;
   const st = $('#cStats'); st.classList.toggle('sm', !!d.sm);
   st.innerHTML = d.stats.map(([a, v]) => `<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
@@ -697,42 +889,27 @@ function showCard(b) {
 }
 const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg>';
 function setBtn() {
-  const btn = $('#cBtn');
-  if (selected) { btn.className = 'btn solid'; btn.innerHTML = 'Walk to ' + (selected.short || selected.school) + ' ' + ARROW; }
-  else { btn.className = 'btn ghost'; btn.innerHTML = '<span>' + (hovered ? 'Click to drop your pin' : 'Tap a school on the map') + '</span>'; }
+  const btn = $('#cBtn'), b = hovered || selected;
+  if (b) { btn.className = 'btn solid'; btn.innerHTML = 'Fly to ' + b.short + ' ' + ARROW; }
+  else { btn.className = 'btn ghost'; btn.innerHTML = '<span>Tap a building to fly in</span>'; }
 }
 function hover(b) {
   if (P > SEG[0].b * .8) return;
   hovered = b; showCard(b || selected); setBtn(); paintHL();
+  if (b) tour.warm(b);
 }
-const pin = $('#pin'), tag = $('#tag');
-function hidePin() { [pin, tag, pin.querySelector('.ring')].forEach(e => e.getAnimations().forEach(a => a.cancel())); pin.style.opacity = 0; tag.style.opacity = 0; }
-function select(b) {
-  const again = selected === b;
-  selected = b; hovered = null; userF = null;
+/* mouse: a click flies straight in; touch: the first tap picks the place, the card's button flies */
+let lastPtr = 'mouse';
+addEventListener('pointerdown', e => { lastPtr = e.pointerType; }, true);
+function pick(b) {
+  if (lastPtr === 'mouse' || selected === b) { tour.open(b); return; }
+  selected = b; hovered = null;
   BLOCKS.forEach(x => x.dot.classList.toggle('sel', x === b));
-  showCard(b); setBtn(); paintHL(); personalize(); render();
-  if (again) return;
-  hidePin();
-  const a = $('#pinA'); a.style.left = (b.pin[0] / 10) + '%'; a.style.top = (b.pin[1] / 5.655) + '%';
-  $('#tagName').textContent = b.school;
-  if (reduce) { pin.style.opacity = 1; tag.style.opacity = 1; return; }
-  pin.animate([{ opacity: 0, transform: 'translateY(calc(var(--u)*-70))' }, { opacity: 1, transform: 'translateY(0)', offset: .62 },
-    { transform: 'translateY(calc(var(--u)*-9))', offset: .82 }, { opacity: 1, transform: 'translateY(0)' }],
-    { duration: 320, easing: 'cubic-bezier(.33,0,.67,1)', fill: 'forwards' });
-  pin.querySelector('.ring').animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.35)', opacity: .9, offset: .55 }, { transform: 'scale(1)', opacity: 1 }], { duration: 520, delay: 180, fill: 'backwards' });
-  tag.animate([{ opacity: 0, transform: 'translate(-50%,8px) scale(.94)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1)' }], { duration: 260, delay: 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+  showCard(b); setBtn(); paintHL(); tour.warm(b);
 }
-/* the choice follows the visitor through the tour */
-function personalize() {
-  schools.forEach((li, j) => li.classList.toggle('sel', !!selected && j === selected.i));
-  $('#endH').textContent = selected ? `Your place is in ${selected.school}.` : 'Your place is here.';
-  $('#endSub').textContent = selected
-    ? `Start your path at the ${selected.name}. Join the waiting list and the admissions team will walk you through the next steps.`
-    : 'Choose your school and join the waiting list. The admissions team will walk you through the next steps.';
-  $$('a[href*="waiting-list"]').forEach(a => { const u = new URL(a.href); if (selected) u.searchParams.set('school', selected.id); else u.searchParams.delete('school'); a.href = u.toString(); });
-}
-$('#cBtn').addEventListener('click', () => { if (selected) goTo(CH[1]); });
+function select(b) { pick(b); }
+function personalize() {}
+$('#cBtn').addEventListener('click', () => { const b = hovered || selected; if (b) tour.open(b); else goTo(CH[1]); });
 
 /* ---------- phones: drag the aerial sideways to see every block ---------- */
 {
@@ -777,134 +954,33 @@ function layout() {
 }
 function setFocus(f) { if (f === wantF && focus === (narrow() ? f : .5)) return; wantF = f; focus = narrow() ? f : .5; layout(); }
 
-/* ---------- clip loading: fetch, decode every frame to JPEG in memory, scrub from memory ---------- */
-function parseMP4(buffer){
-  const d = new DataView(buffer), u32 = p => d.getUint32(p);
-  const type = p => String.fromCharCode(d.getUint8(p), d.getUint8(p+1), d.getUint8(p+2), d.getUint8(p+3));
-  function children(start, end){
-    const list = [];
-    for (let p = start; p + 8 <= end;){
-      let size = u32(p), head = 8;
-      if (size === 1){ size = Number(d.getBigUint64(p + 8)); head = 16; }
-      else if (size === 0) size = end - p;
-      if (size < 8) break;
-      list.push({type: type(p + 4), start: p + head, end: Math.min(end, p + size)});
-      p += size;
-    }
-    return list;
-  }
-  const child = (box, name) => children(box.start, box.end).find(b => b.type === name);
-  const moov = children(0, buffer.byteLength).find(b => b.type === 'moov');
-  const trak = children(moov.start, moov.end).find(b => b.type === 'trak' && type(child(child(b, 'mdia'), 'hdlr').start + 8) === 'vide');
-  const mdia = child(trak, 'mdia');
-  const stbl = child(child(mdia, 'minf'), 'stbl'), table = name => child(stbl, name);
-  const entry = table('stsd').start + 8;
-  const avcC = children(entry + 86, entry + u32(entry)).find(b => b.type === 'avcC');
-  const description = new Uint8Array(buffer.slice(avcC.start, avcC.end));
-  const codec = 'avc1.' + [...description.subarray(1, 4)].map(v => v.toString(16).padStart(2, '0')).join('');
-  const stsz = table('stsz').start, stsc = table('stsc').start, stss = table('stss');
-  const co64 = table('co64'), offsets = (co64 || table('stco')).start;
-  const count = u32(stsz + 8), fixedSize = u32(stsz + 4), chunks = u32(offsets + 4), runs = u32(stsc + 4);
-  const samples = [];
-  for (let c = 0, run = 0; c < chunks && samples.length < count; c++){
-    while (run + 1 < runs && u32(stsc + 8 + (run + 1)*12) <= c + 1) run++;
-    let at = co64 ? Number(d.getBigUint64(offsets + 8 + c*8)) : u32(offsets + 8 + c*4);
-    for (let n = u32(stsc + 12 + run*12); n > 0 && samples.length < count; n--){
-      const size = fixedSize || u32(stsz + 12 + samples.length*4);
-      samples.push({data: new Uint8Array(buffer, at, size), key: !stss});
-      at += size;
-    }
-  }
-  if (stss) for (let i = 0; i < u32(stss.start + 4); i++) samples[u32(stss.start + 8 + i*4) - 1].key = true;
-  return {codec, description, samples, width: d.getUint16(entry + 32), height: d.getUint16(entry + 34)};
-}
+/* ---------- chapter backdrops: real campus frames with a slow push-in, cross-fading into the next chapter ---------- */
 const clips = {};
-Object.keys(CLIP).forEach(k => clips[k] = { k, ready: false, frames: [] });
-async function fetchBuf(url) {
-  for (let a = 0; a < 2; a++) {
-    try { const r = await fetch(url, { mode: 'cors' }); if (!r.ok) throw 0; return await r.arrayBuffer(); }
-    catch (e) { await sleep(600 * (a + 1)); }
-  }
-  return null;
-}
-async function decodeFrames(c, buffer) {
-  if (!('VideoDecoder' in window)) throw new Error('no webcodecs');
-  const file = parseMP4(buffer);
-  const CW = innerWidth <= 820 ? 960 : 1600, CH2 = Math.round(CW * 9 / 16);
-  const grab = document.createElement('canvas'); grab.width = CW; grab.height = CH2; const g = grab.getContext('2d');
-  const cfg = { codec: file.codec, description: file.description, codedWidth: file.width, codedHeight: file.height };
-  if (!(await VideoDecoder.isConfigSupported(cfg)).supported) throw new Error('codec');
-  const out = [], pending = []; let n = 0;
-  const dec = new VideoDecoder({
-    output: f => { const idx = n++; g.drawImage(f, 0, 0, CW, CH2); f.close();
-      pending.push(new Promise(r => grab.toBlob(b => { out[idx] = b; r(); }, 'image/jpeg', .85))); },
-    error: () => {}
-  });
-  dec.configure(cfg);
-  file.samples.forEach((s, i) => dec.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: Math.round(i * 1e6 / 24), data: s.data })));
-  await dec.flush(); dec.close(); await Promise.all(pending);
-  c.frames = out.filter(Boolean);
-  if (c.frames.length < 2) throw new Error('no frames');
-  c.mode = 'frames';
-}
-/* fallback: seek a video element and copy it onto the canvas */
-async function videoMode(c, src) {
-  const v = document.createElement('video');
-  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-  v.src = src;
-  await new Promise(r => { v.addEventListener('loadeddata', r, { once: true }); setTimeout(r, 8000); });
-  c.v = v; c.dur = v.duration || 5; c.mode = 'video';
-  v.addEventListener('seeked', () => {
-    if (curClip !== c.k) return;
-    sctx.drawImage(v, 0, 0, cv.width, cv.height); c.painted = true;
-    if (Math.abs(v.currentTime - c.want) > .03) v.currentTime = c.want;
-  });
-}
+const CH_ORDER = Object.keys(CLIP);
+CH_ORDER.forEach(k => clips[k] = { k, ready: false, img: null });
 async function loadClip(k) {
-  const c = clips[k], buf = await fetchBuf(CLIP[k]);
-  if (buf) {
-    try { await decodeFrames(c, buf); }
-    catch (e) { await videoMode(c, URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }))); }
-  } else await videoMode(c, CLIP[k]);
-  c.ready = true; lastKey = ''; render();
-  if (k === 'c1') PRE.set(1);
+  const c = clips[k], im = new Image();
+  im.src = CLIP[k];
+  try { await im.decode(); } catch (e) { await new Promise(r => { im.onload = im.onerror = r; }); }
+  c.img = im; c.ready = true; lastKey = ''; render();
 }
-
-/* ---------- frame painting ---------- */
-async function bmp(c, i) {
-  const id = c.k + ':' + i;
-  if (bmpCache.has(id)) return bmpCache.get(id);
-  const b = await createImageBitmap(c.frames[i]);
-  bmpCache.set(id, b);
-  if (bmpCache.size > 40) { const old = bmpCache.keys().next().value; bmpCache.get(old).close(); bmpCache.delete(old); }
-  return b;
+function cover(im, z) {
+  const W = cv.width, Hh = cv.height, s = Math.max(W / im.naturalWidth, Hh / im.naturalHeight) * z;
+  const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  sctx.drawImage(im, (W - w) / 2, (Hh - h) / 2, w, h);
 }
-/* cross-fade the two neighbouring frames so slow scrolls glide instead of stepping */
-function paintAt(c, f) {
-  const i = Math.floor(f), a = f - i, A = bmpCache.get(c.k + ':' + i), B = bmpCache.get(c.k + ':' + Math.min(c.frames.length - 1, i + 1));
-  if (!A) return false;
-  sctx.globalAlpha = 1; sctx.drawImage(A, 0, 0, cv.width, cv.height);
-  if (a > .02 && B) { sctx.globalAlpha = a; sctx.drawImage(B, 0, 0, cv.width, cv.height); sctx.globalAlpha = 1; }
-  return true;
-}
-function vidPainted() { const c = curClip && clips[curClip]; if (c && c.mode === 'video' && c.v && c.v.readyState >= 2) sctx.drawImage(c.v, 0, 0, cv.width, cv.height); }
+function vidPainted() { lastKey = ''; }
 function drawClip(k, t) {
   const c = clips[k]; curClip = k;
   if (!c.ready) return false;
-  if (c.mode === 'frames') {
-    const n = c.frames.length, f = t * (n - 1), i = Math.floor(f), key = k + ':' + Math.round(f * 20);
-    if (key === lastKey) return true;
-    lastKey = key; want = key;
-    for (let j = i - 2; j <= i + 3; j++) if (j >= 0 && j < n && !bmpCache.has(k + ':' + j)) bmp(c, j).then(() => { if (want === key) paintAt(c, f); });
-    if (!paintAt(c, f)) bmp(c, i).then(() => { if (want === key) paintAt(c, f); });
-    return true;
-  }
-  if (c.mode === 'video') {
-    c.want = t * Math.max(0, c.dur - .05);
-    if (!c.v.seeking && Math.abs(c.v.currentTime - c.want) > .03) c.v.currentTime = c.want;
-    return true;
-  }
-  return false;
+  const key = k + ':' + Math.round(t * 400);
+  if (key === lastKey) return true;
+  lastKey = key;
+  sctx.globalAlpha = 1; cover(c.img, 1.02 + .07 * t);
+  const nk = CH_ORDER[CH_ORDER.indexOf(k) + 1], n = nk && clips[nk];
+  const x = clamp((t - .82) / .18);
+  if (x > 0 && n && n.ready) { sctx.globalAlpha = ease(x); cover(n.img, 1.02); sctx.globalAlpha = 1; }
+  return true;
 }
 
 /* ---------- scroll ---------- */
@@ -945,7 +1021,7 @@ function render() {
     setCanvas(false); curClip = null; loading.classList.remove('show');
     still.style.transform = mapWrap.style.transform = hlC.style.transform = hlG.style.transform = reduce ? '' : `scale(${(1 + .08 * ease(t)).toFixed(4)})`;
     live.xf(still.style.transform); live.show(t < .97);
-    setFocus(narrow() && userF !== null ? userF : selected && narrow() ? clamp(selected.cx / 1000, .12, .88) : .56);
+    setFocus(narrow() && userF !== null ? userF : selected && narrow() ? clamp(selected.cx / 1000, .12, .88) : .7);
   } else {
     live.show(false);
     const k = s.k === 'hold' ? 'c7' : s.k, ok = drawClip(k, s.k === 'hold' ? 1 : t);
@@ -1047,13 +1123,13 @@ const live = (() => {
     c+=m*vec2(.0075,.004)*(d-.3);                         /* near ground and far mountains move apart */
     vec3 s0=texture2D(tx,c).rgb;
     float w=smoothstep(.012,.06,s0.b-s0.r)*smoothstep(.27,.33,y)*(1.-smoothstep(.55,.62,s0.g+s0.b-s0.r)); /* bluish, low areas = water */
-    c+=w*vec2(sin(y*180.+t*.9+sin(v.x*14.+t*.4)*2.),0.)*.0004; /* slow, soft sway on the water */
+    
     vec3 col=texture2D(tx,c).rgb;
     vec2 q=v*vec2(asp,1.);
     float cl=fb(q*1.6+vec2(t*.011,t*.0045));             /* cloud shadows drifting over the island */
     col*=1.-smoothstep(.52,.76,cl)*.17*smoothstep(.3,.45,y);
     col*=1.+smoothstep(.42,.25,cl)*.05*smoothstep(.3,.45,y);
-    float band=smoothstep(.2,.3,y)*(1.-smoothstep(.36,.5,y));  /* low mist on the lake */
+    float band=smoothstep(.08,.14,y)*(1.-smoothstep(.2,.28,y));  /* soft haze along the horizon */
     float mi=fb(q*vec2(2.4,7.)+vec2(t*.016,0.));
     col=mix(col,vec3(.84,.86,.88),smoothstep(.35,.75,mi)*.2*band);
     gl_FragColor=vec4(col,1.);
@@ -1106,6 +1182,150 @@ const live = (() => {
   };
 })();
 
+/* ---------- fly-throughs: map -> building -> stops inside -> back to the map ----------
+   Every clip starts on the frame it leaves and ends on the frame it reaches, so still -> video -> still is seamless.
+   Clips are fetched whole into blobs so they start instantly; backwards uses the ready-made _rev files. */
+const tour = (() => {
+  const root = $('#tour'), cam = root.querySelector('.cam'), layers = [...root.querySelectorAll('.st')], vid = root.querySelector('video');
+  const card = root.querySelector('.tcard'), tz = $('#tZone'), tn = $('#tName'), tt = $('#tText'), dots = $('#tDots');
+  const bPrev = $('#tPrev'), bNext = $('#tNext'), bMap = $('#tMap'), tload = $('#tLoad');
+  const FADE = 280, CUT = 900, small = () => innerWidth < 1100;
+  const blobs = new Map(), decoded = new Map();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let front = 0, zone = null, sub = 0, busy = false, open = false, queued = null;
+  const stillUrl = k => k === 'map' ? still.currentSrc || still.src : `media/stills/${k}_1920.jpg`;
+  const clipUrl = (n, rev) => `media/clips/${n}${rev ? '_rev' : ''}.mp4`;
+  const p2 = n => String(n).padStart(2, '0');
+  const L = i => String.fromCharCode(97 + i);
+  function preStill(k) {
+    if (!decoded.has(k)) { const im = new Image(); im.src = stillUrl(k); decoded.set(k, im.decode().then(() => im.src).catch(() => im.src)); }
+    return decoded.get(k);
+  }
+  function preClip(n, rev) {
+    const u = clipUrl(n, rev);
+    if (!blobs.has(u)) {
+      if (blobs.size >= 12) { const [k, p] = blobs.entries().next().value; p.then(x => x.startsWith('blob:') && URL.revokeObjectURL(x)); blobs.delete(k); }
+      blobs.set(u, fetch(u).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => u));
+    }
+    return blobs.get(u);
+  }
+  function setStill(src) {
+    const back = layers[1 - front], fr = layers[front];
+    back.src = src; back.style.transition = 'none'; back.style.opacity = '1'; back.style.transform = 'none'; back.style.filter = 'none';
+    back.style.zIndex = '2'; fr.style.zIndex = '1'; fr.style.opacity = '0'; front = 1 - front;
+  }
+  async function play(n, rev, toKey) {
+    let slow = setTimeout(() => tload.classList.add('show'), 180);
+    const [src, to] = await Promise.all([preClip(n, rev), preStill(toKey)]);
+    clearTimeout(slow);
+    vid.src = src;
+    await new Promise(r => { const ok = () => { vid.removeEventListener('canplay', ok); r(); }; vid.addEventListener('canplay', ok); vid.load(); setTimeout(r, 6000); });
+    tload.classList.remove('show');
+    vid.style.transition = 'none'; vid.style.opacity = '1';
+    try { await vid.play(); } catch (e) { vid.style.opacity = '0'; return cut(toKey, rev ? 'out' : 'in'); }
+    await new Promise(r => vid.addEventListener('ended', r, { once: true }));
+    setStill(to);
+    vid.style.transition = `opacity ${FADE}ms ease`; vid.style.opacity = '0';
+    await wait(FADE);
+  }
+  /* no clip for this step: a short dissolve with a push in or a pull out */
+  async function cut(toKey, dir) {
+    const src = await preStill(toKey), fr = layers[front], back = layers[1 - front], e = 'cubic-bezier(.65,0,.25,1)';
+    back.src = src; back.style.transition = 'none'; back.style.transform = dir === 'in' ? 'scale(1.12)' : 'scale(.94)'; back.style.opacity = '0';
+    back.style.zIndex = '2'; fr.style.zIndex = '1'; void back.offsetWidth;
+    fr.style.transition = `transform ${CUT}ms ${e}, filter ${CUT}ms ${e}`; fr.style.transform = dir === 'in' ? 'scale(1.5)' : 'scale(.82)'; fr.style.filter = 'blur(6px)';
+    back.style.transition = `opacity ${CUT * .7}ms ease ${CUT * .3}ms, transform ${CUT}ms ${e}`; back.style.opacity = '1'; back.style.transform = 'none';
+    await wait(CUT + 40);
+    fr.style.transition = 'none'; fr.style.opacity = '0'; fr.style.transform = 'none'; fr.style.filter = 'none'; front = 1 - front;
+  }
+  const key = (z, i) => z.stops[i].id;
+  /* steps from where we are to stop i of the open place (or to the map with i = -1) */
+  async function goStop(i) {
+    if (i === sub) return;
+    const z = zone;
+    if (i < 0) {
+      if (sub === 1) await play(`in_${p2(z.id)}_ab`, true, key(z, 0)); else if (sub > 1) await cut(key(z, 0), 'out');
+      sub = 0; if (!atMap && narrow()) { atMap = true; await frameLike(true); } atMap = true; await play(`ov_${p2(z.id)}`, true, 'map'); sub = -1; return;
+    }
+    const d = i > sub ? 1 : -1;
+    if (d < 0 && sub - i > 1) { await cut(key(z, i), 'out'); sub = i; return; }
+    while (sub !== i) {
+      const lo = Math.min(sub, sub + d);
+      await play(`in_${p2(z.id)}_${L(lo)}${L(lo + 1)}`, d < 0, key(z, sub + d));
+      sub += d;
+    }
+  }
+  function paint() {
+    const z = zone, s = z.stops[sub], last = sub === z.stops.length - 1;
+    tz.textContent = z.name + (z.status ? ' · ' + z.status : '');
+    tn.textContent = s.name; tt.textContent = sub === 0 ? z.lead : s.text;
+    dots.innerHTML = z.stops.map((x, j) => `<button type="button" class="${j === sub ? 'on' : ''}" aria-label="${x.name}"></button>`).join('');
+    [...dots.children].forEach((b, j) => b.addEventListener('click', () => go(j)));
+    bPrev.disabled = sub === 0;
+    bNext.innerHTML = last ? 'Back to the map' : `Next: ${z.stops[sub + 1].name} ${ARROW}`;
+    card.classList.add('in');
+    /* warm the neighbours */
+    if (!last) { preStill(key(z, sub + 1)); preClip(`in_${p2(z.id)}_${L(sub)}${L(sub + 1)}`); }
+    if (sub > 0) preClip(`in_${p2(z.id)}_${L(sub - 1)}${L(sub)}`, true);
+    preClip(`ov_${p2(z.id)}`, true);
+  }
+  async function go(i) {
+    if (busy) { queued = i; return; }
+    busy = true; card.classList.remove('in'); root.classList.add('busy');
+    try { await goStop(i); } finally {
+      busy = false; root.classList.remove('busy');
+      if (sub < 0) finish(); else paint();
+      if (queued !== null) { const q = queued; queued = null; if (sub >= 0) go(q); }
+    }
+  }
+  function finish() {
+    stage.scrollLeft = stage.scrollTop = 0; root.classList.remove('on'); document.documentElement.classList.remove('touring'); root.setAttribute('aria-hidden', 'true');
+    open = false; zone = null; selected = null; hovered = null;
+    BLOCKS.forEach(x => x.dot.classList.remove('sel')); showCard(null); setBtn(); paintHL();
+    setTimeout(() => { vid.removeAttribute('src'); vid.load(); }, 400);
+  }
+  bPrev.addEventListener('click', () => go(sub - 1));
+  bNext.addEventListener('click', () => go(sub === zone.stops.length - 1 ? -1 : sub + 1));
+  bMap.addEventListener('click', () => go(-1));
+  addEventListener('keydown', e => {
+    if (!open) return;
+    if (e.key === 'Escape') go(-1);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (sub < zone.stops.length - 1) go(sub + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (sub > 0) go(sub - 1); }
+  });
+  /* swipe on phones */
+  let y0 = null;
+  root.addEventListener('touchstart', e => { y0 = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener('touchend', e => { if (y0 === null || !open) return; const dx = y0 - e.changedTouches[0].clientX; if (Math.abs(dx) > 60) { if (dx > 0 && sub < zone.stops.length - 1) go(sub + 1); if (dx < 0 && sub > 0) go(sub - 1); } y0 = null; });
+  let atMap = true;
+  function frameLike(anim) {
+    /* on the map: match the hero plane exactly so the cut into the flight is invisible; at a stop: centre the frame */
+    const W = innerWidth, Hh = innerHeight; let w = W, h = W * 9 / 16; if (h < Hh) { h = Hh; w = Hh * 16 / 9; }
+    let x = (W - w) / 2, y = (Hh - h) / 2;
+    if (atMap) { const r = plane.getBoundingClientRect(); w = r.width; h = r.height; x = r.left; y = r.top; }
+    cam.style.transition = anim && !reduce ? 'transform .7s cubic-bezier(.65,0,.25,1)' : 'none';
+    cam.style.width = w + 'px'; cam.style.height = h + 'px'; cam.style.transform = `translate(${x}px,${y}px)`;
+    return anim && !reduce ? wait(720) : Promise.resolve();
+  }
+  addEventListener('resize', () => { if (open) frameLike(); });
+  return {
+    warm(z) { preClip(`ov_${p2(z.id)}`); preStill(key(z, 0)); },
+    async open(z) {
+      if (open || busy) return;
+      open = true; zone = z; sub = -1; busy = true;
+      if (P > .02) { scrollTo(0, 0); T = P = 0; render(); }
+      preStill('map');
+      atMap = true; frameLike(); setStill(await preStill('map'));
+      root.setAttribute('aria-hidden', 'false'); root.classList.add('on', 'busy'); document.documentElement.classList.add('touring');
+      card.classList.remove('in');
+      await wait(260);
+      try { await play(`ov_${p2(z.id)}`, false, key(z, 0)); sub = 0; atMap = false; if (narrow()) await frameLike(true); }
+      finally { busy = false; root.classList.remove('busy'); paint(); }
+    },
+    get open_() { return open; }
+  };
+})();
+
 /* ---------- boot: show the page first, then load the clips ---------- */
 sizeTrack(); layout();
 paintCard(null); setBtn(); paintHL();
@@ -1114,11 +1334,12 @@ still.crossOrigin = 'anonymous'; still.src = AERIAL;
 const ready = () => document.body.classList.add('ready');
 const PRE = window.PRE || { set() {}, onDone(cb) { cb(); } };
 PRE.onDone(ready);
-const imgDone = () => PRE.set(.45);
+const imgDone = () => PRE.set(1);
 still.decode().then(imgDone).catch(imgDone);
 let chain = Promise.resolve();
-['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].forEach(k => { chain = chain.then(() => loadClip(k)).catch(e => { console.warn('clip', k, e); clips[k].ready = true; clips[k].mode = 'fail'; }); });
-window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k + ':' + (c.ready ? (c.mode || '?') + '/' + (c.frames.length || '') : 'loading')).join(' ') });
+CH_ORDER.forEach(k => { chain = chain.then(() => loadClip(k)); });
+window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k + ':' + (c.ready ? 'ok' : 'loading')).join(' ') });
+window.__fly = tour;
 })();
 </script>
 
