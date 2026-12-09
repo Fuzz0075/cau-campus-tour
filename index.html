@@ -383,6 +383,12 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
   #heroCard hr{margin:10px 0 8px}
   #heroCard .btn{height:40px;margin-top:12px}
 }
+@media (min-width:1001px) and (max-height:1000px){
+  #heroCard .top,#heroCard hr,#heroCard #cStats{display:none}
+  #heroCard .swap{display:flex;align-items:baseline;gap:12px}
+  #heroCard .num{font-size:38px;margin:0}
+  #heroCard .btn{margin-top:10px}
+}
 #cStats.sm{grid-template-columns:1fr}
 #cStats.sm div{min-width:0}
 #cStats.sm dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
