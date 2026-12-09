@@ -945,7 +945,7 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
   let ctx, master, filt, on = false, timers = [];
   const CHORDS = [[38, 45, 53, 60, 64], [41, 48, 55, 60, 67], [36, 43, 50, 57, 62], [43, 50, 55, 62, 65]];
   const PENT = [62, 64, 67, 69, 72, 74, 76];
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const hz = m => 440 * Math.pow(2, (m - 69 + (m < 60 ? 12 : 0)) / 12); /* lift the low voices out of hum range */
   function impulse(sec) {
     const n = ctx.sampleRate * sec, b = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
