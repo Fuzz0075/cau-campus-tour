@@ -944,7 +944,7 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
   const btn = document.getElementById('snd'), label = btn.querySelector('.sl');
   let ctx, master, filt, on = false, timers = [];
   const CHORDS = [[38, 45, 53, 60, 64], [41, 48, 55, 60, 67], [36, 43, 50, 57, 62], [43, 50, 55, 62, 65]];
-  const PENT = [62, 64, 67, 69, 72, 74, 76, 79, 81];
+  const PENT = [62, 64, 67, 69, 72, 74, 76];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function impulse(sec) {
     const n = ctx.sampleRate * sec, b = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -957,34 +957,34 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
     const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
     const verb = ctx.createConvolver(); verb.buffer = impulse(4.5);
     const wet = ctx.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
-    filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 700; filt.Q.value = .7;
-    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = .045; lfoG.gain.value = 260;
+    filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 520; filt.Q.value = .2;
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = .03; lfoG.gain.value = 120;
     lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
     const pad = ctx.createGain(); pad.gain.value = .5; filt.connect(pad); pad.connect(master); pad.connect(verb);
     /* five voices, two detuned oscillators each, glide to the next chord */
     const voices = CHORDS[0].map((m, i) => {
-      const g = ctx.createGain(); g.gain.value = .045; g.connect(filt);
+      const g = ctx.createGain(); g.gain.value = .032; g.connect(filt);
       const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       if (pan) { pan.pan.value = (i - 2) * .3; g.disconnect(); g.connect(pan); pan.connect(filt); }
-      const os = [-7, 6].map((det, j) => { const o = ctx.createOscillator(); o.type = j ? 'triangle' : 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det; o.connect(g); o.start(); return o; });
+      const os = [-2, 2].map((det, j) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m); o.detune.value = det; o.connect(g); o.start(); return o; });
       return os;
     });
     let ci = 0;
     timers.push(setInterval(() => {
       ci = (ci + 1) % CHORDS.length; const t = ctx.currentTime;
-      voices.forEach((os, i) => os.forEach(o => o.frequency.setTargetAtTime(hz(CHORDS[ci][i]), t, 2.2)));
-    }, 14000));
+      voices.forEach((os, i) => os.forEach(o => o.frequency.setTargetAtTime(hz(CHORDS[ci][i]), t, 4)));
+    }, 22000));
     /* glassy pings through a ping-pong-ish delay */
     const dl = ctx.createDelay(2), fb = ctx.createGain(), dlF = ctx.createBiquadFilter();
-    dl.delayTime.value = .62; fb.gain.value = .42; dlF.type = 'highpass'; dlF.frequency.value = 500;
+    dl.delayTime.value = .62; fb.gain.value = .3; dlF.type = 'highpass'; dlF.frequency.value = 500;
     dl.connect(dlF); dlF.connect(fb); fb.connect(dl); dlF.connect(master); dlF.connect(verb);
     const ping = () => {
       if (!on) { timers.push(setTimeout(ping, 2000)); return; }
       const t = ctx.currentTime + .02, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = hz(PENT[Math.random() * PENT.length | 0] + (Math.random() < .3 ? 12 : 0));
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
-      o.connect(g); g.connect(dl); g.connect(verb); o.start(t); o.stop(t + 2.5);
-      timers.push(setTimeout(ping, 1400 + Math.random() * 3200));
+      o.type = 'sine'; o.frequency.value = hz(PENT[Math.random() * PENT.length | 0] + (Math.random() < .12 ? 12 : 0));
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + .06); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
+      o.connect(g); g.connect(dl); g.connect(verb); o.start(t); o.stop(t + 3.3);
+      timers.push(setTimeout(ping, 3500 + Math.random() * 5500));
     };
     timers.push(setTimeout(ping, 2500));
     /* air: soft band-passed noise */
@@ -992,11 +992,11 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
     const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1800; nf.Q.value = .6;
-    const ng = ctx.createGain(); ng.gain.value = .012; ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start();
+    const ng = ctx.createGain(); ng.gain.value = .012; /* noise layer removed: it read as a buzz */
     /* the deeper into the tour, the brighter the pad */
     timers.push(setInterval(() => {
       const t = window.__tour ? window.__tour() : null, k = t ? t.P / t.TOTAL : 0;
-      filt.frequency.setTargetAtTime(600 + 1500 * k, ctx.currentTime, 1.5);
+      filt.frequency.setTargetAtTime(480 + 420 * k, ctx.currentTime, 2);
     }, 500));
   }
   function set(v) {
@@ -1005,7 +1005,7 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
     if (v) {
       if (!ctx) build();
       ctx.resume(); const t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(.9, t, 1.2);
+      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(.8, t, 2.5);
     } else if (ctx) {
       const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0, t, .4);
       setTimeout(() => { if (!on) ctx.suspend(); }, 1600);
