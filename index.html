@@ -355,6 +355,16 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 .spk .w1,.spk .w2{animation:wave 1.4s ease-in-out infinite}
 .spk .w2{animation-delay:.25s}
 @keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
+/* temporary: music mood switcher for review */
+#moodSw{position:fixed;z-index:60;top:calc(clamp(16px,2.2vw,26px) + 52px);right:var(--pad);display:flex;gap:4px;padding:4px;border-radius:12px;
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.3);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#moodSw button{font:inherit;font-size:12px;font-weight:500;color:rgba(255,255,255,.8);background:none;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+#moodSw button:hover{color:#fff;background:rgba(255,255,255,.12)}
+#moodSw button.sel{color:var(--ink);background:#fff}
+#moodSw{transition:opacity .4s}
+#moodSw.away{opacity:0;pointer-events:none}
+@media (max-width:1000px){#moodSw{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--pad) + 74px + 118px + 46px + 70px)}}
 @media (prefers-reduced-motion:reduce){.spk .w1,.spk .w2{animation:none}}
 /* header logo: no divider line, about half the old size */
 .lg{display:block;position:relative;aspect-ratio:1093/142;overflow:hidden}
@@ -1388,66 +1398,188 @@ window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loa
 </script>
 
 <script>
-/* Clean ambient tones, built live with the Web Audio API (no audio file, no licence, no noise sources):
-   pure sine voices that swell in and fade out slowly over bright major chords, and a few soft bell notes. */
+/* Background music, built live with the Web Audio API: no audio files, no noise sources, sound off by default.
+   Three moods to compare (temporary switcher under the sound button):
+   1 Piano   - soft felt-piano arpeggios over I-V-vi-IV, slow and warm
+   2 Dutar & Nay - Uzbek colour: a plucked dutar ostinato, a soft nay flute line and a quiet doira, in D dorian
+   3 Keys    - mellow electric piano (FM) on lazy major-7 chords, late-evening lounge */
 (() => {
   const btn = document.getElementById('snd'), label = btn.querySelector('.sl');
-  let ctx, master, on = false, timers = [];
-  /* Cmaj9, Fmaj7, Am(add9), Gsus2: warm and open, nothing dark */
-  const CHORDS = [[60, 64, 67, 71, 74], [53, 57, 60, 64, 69], [57, 60, 64, 67, 71], [55, 62, 67, 69, 74]];
-  const BELL = [72, 74, 76, 79, 81, 84];
+  const MOODS = ['Piano', 'Dutar & Nay', 'Keys'];
+  let mood = 0; try { mood = Math.min(2, Math.max(0, +(localStorage.getItem('cau-music') || 0))); } catch (e) {}
+  const q = new URLSearchParams(location.search).get('music'); if (q && +q >= 1 && +q <= 3) mood = +q - 1;
+  let ctx, master, bus, room, on = false, tick = null, next = 0, step = 0;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0;
-    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3200; tone.Q.value = 0;
-    const comp = ctx.createDynamicsCompressor(); master.connect(tone); tone.connect(comp); comp.connect(ctx.destination);
-    /* smooth room: a decaying impulse, mixed low so only the bloom is heard */
-    const n = ctx.sampleRate * 5, ir = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4) * .5; }
-    const room = ctx.createConvolver(); room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .35; room.connect(wet); wet.connect(master);
-    function voice(m, t, att, hold, rel, vol, pan) {
-      const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      o.type = 'sine'; o.frequency.value = hz(m);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.setValueAtTime(vol, t + att + hold); g.gain.linearRampToValueAtTime(0, t + att + hold + rel);
-      o.connect(g); const out = p ? (p.pan.value = pan, g.connect(p), p) : g; out.connect(master); out.connect(room);
-      o.start(t); o.stop(t + att + hold + rel + .1);
-    }
-    let ci = 0;
-    const chord = () => {
-      if (on) {
-        const t = ctx.currentTime + .05;
-        CHORDS[ci].forEach((m, k) => voice(m, t + k * .6, 3.5, 4, 6, .028 - k * .003, (k - 2) * .25));
-        ci = (ci + 1) % CHORDS.length;
-      }
-      timers.push(setTimeout(chord, 9000));
-    };
-    const bell = () => {
-      if (on) {
-        const t = ctx.currentTime + .05, m = BELL[Math.random() * BELL.length | 0], pan = Math.random() * 1.2 - .6;
-        voice(m, t, .02, 0, 3.8, .022, pan); voice(m + 12, t, .02, 0, 1.6, .006, pan);
-      }
-      timers.push(setTimeout(bell, 2800 + Math.random() * 4500));
-    };
-    chord(); timers.push(setTimeout(bell, 3000));
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    master.connect(tone); tone.connect(comp); comp.connect(ctx.destination);
+    bus = ctx.createGain(); bus.connect(master);
+    /* small smooth room from a decaying impulse (the impulse is only a reverb shape, never heard on its own) */
+    const n = ctx.sampleRate * 3.2, ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5) * .45; }
+    room = ctx.createConvolver(); room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .28; room.connect(wet); wet.connect(master);
   }
+  function out(g, pan) {
+    const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (p) { p.pan.value = pan || 0; g.connect(p); p.connect(bus); p.connect(room); } else { g.connect(bus); g.connect(room); }
+  }
+  /* felt piano: a few sine partials, fast attack, partials die at different speeds */
+  function piano(m, t, vol, len, pan) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+    [[1, 1], [2, .32], [3, .1], [4, .04]].forEach(([h, a], i) => {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = hz(m) * h * (1 + i * .0007);
+      og.gain.setValueAtTime(a, t); og.gain.exponentialRampToValueAtTime(.0005, t + len / (1 + i * 1.6));
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + .05);
+    });
+    out(g, pan);
+  }
+  /* kalimba: sine with a short bright overtone at about 5.4x, like a struck tine */
+  function tine(m, t, vol, pan) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + 1.6);
+    const o = ctx.createOscillator(); o.frequency.value = hz(m); o.connect(g);
+    const o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.frequency.value = hz(m) * 5.4;
+    g2.gain.setValueAtTime(.18, t); g2.gain.exponentialRampToValueAtTime(.0005, t + .12); o2.connect(g2); g2.connect(g);
+    o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + .2); out(g, pan);
+  }
+  function sub(m, t, vol, len) {
+    const g = ctx.createGain(), o = ctx.createOscillator(); o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + len + .05);
+  }
+  /* dutar: plucked string by Karplus-Strong, excited with a smooth triangle shape (no noise), cached per note */
+  const strings = {};
+  function dutarBuf(m) {
+    if (strings[m]) return strings[m];
+    const sr = ctx.sampleRate, len = sr * 2.6, N = Math.max(2, Math.round(sr / hz(m))), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    const ring = new Float32Array(N); for (let i = 0; i < N; i++) ring[i] = i < N * .3 ? i / (N * .3) : 1 - (i - N * .3) / (N * .7) * 2 + 0;
+    let mean = 0; for (let i = 0; i < N; i++) mean += ring[i]; mean /= N; for (let i = 0; i < N; i++) ring[i] -= mean;
+    let k = 0; for (let i = 0; i < len; i++) { const a = ring[k], c = ring[(k + 1) % N]; d[i] = a; ring[k] = (a + c) * .4985; k = (k + 1) % N; }
+    let pk = 0; for (let i = 0; i < len; i++) pk = Math.max(pk, Math.abs(d[i])); for (let i = 0; i < len; i++) d[i] /= pk || 1;
+    return strings[m] = b;
+  }
+  function dutar(m, t, vol, pan) {
+    const src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    src.buffer = dutarBuf(m); lp.type = 'lowpass'; lp.frequency.value = 2600; g.gain.value = vol;
+    src.connect(lp); lp.connect(g); src.start(t); out(g, pan);
+  }
+  /* nay: breathy-free flute voice, sine plus a little 2nd partial, slides up into the note, vibrato that grows */
+  function nay(m, t, len, vol, pan) {
+    const g = ctx.createGain(), o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    const f = hz(m); o.frequency.setValueAtTime(f * .97, t); o.frequency.exponentialRampToValueAtTime(f, t + .18); o2.frequency.setValueAtTime(f * 2 * .97, t); o2.frequency.exponentialRampToValueAtTime(f * 2, t + .18);
+    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .012, t + Math.min(len, 1.2));
+    vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    g2.gain.value = .12; o2.connect(g2); g2.connect(g); o.connect(g);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .28); g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len + .35);
+    [o, o2, vib].forEach(x => { x.start(t); x.stop(t + len + .45); }); out(g, pan);
+  }
+  /* doira: soft frame-drum "dum" (falling sine) and a light "tak" */
+  function doira(t, low, vol) {
+    const g = ctx.createGain(), o = ctx.createOscillator();
+    if (low) { o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(58, t + .22); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + .45); }
+    else { o.type = 'triangle'; o.frequency.setValueAtTime(780, t); o.frequency.exponentialRampToValueAtTime(520, t + .04); g.gain.setValueAtTime(vol * .5, t); g.gain.exponentialRampToValueAtTime(.0005, t + .09); }
+    o.connect(g); o.start(t); o.stop(t + .5); out(g, low ? 0 : .3);
+  }
+  /* electric piano: two-operator FM, the bark fades fast and leaves a round tone, with soft tremolo */
+  function ep(m, t, vol, len, pan) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+    const c = ctx.createOscillator(), mo = ctx.createOscillator(), mg = ctx.createGain();
+    c.frequency.value = hz(m); mo.frequency.value = hz(m); mg.gain.setValueAtTime(hz(m) * 1.4, t); mg.gain.exponentialRampToValueAtTime(hz(m) * .08, t + .6);
+    mo.connect(mg); mg.connect(c.frequency);
+    const trem = ctx.createOscillator(), tg = ctx.createGain(), amp = ctx.createGain(); trem.frequency.value = 4.2; tg.gain.value = .18; amp.gain.value = .82;
+    trem.connect(tg); tg.connect(amp.gain); c.connect(amp); amp.connect(g);
+    [c, mo, trem].forEach(o => { o.start(t); o.stop(t + len + .05); }); out(g, pan);
+  }
+
+  /* each mood: tempo (seconds per step) and what plays on step s at time t */
+  const SONGS = [
+    { // 1 Piano, C major, I - V - vi - IV, 8 steps per chord
+      dt: .42,
+      play(s, t) {
+        const CH = [[48, 55, 60, 64, 67], [43, 50, 55, 59, 62], [45, 52, 57, 60, 64], [41, 48, 53, 57, 60]];
+        const c = CH[Math.floor(s / 8) % 4], i = s % 8, ARP = [0, 2, 3, 4, 3, 2, 3, 1];
+        if (i === 0) piano(c[0], t, .14, 5, -.2);
+        piano(c[ARP[i]] + 12, t, i === 0 ? .085 : .06, 3.2, (i % 2 ? .25 : -.1));
+        const MEL = [76, 74, 72, 74, 71, 72, 69, 67];
+        if (i === 4 && Math.floor(s / 8) % 2 === 1) piano(MEL[(s / 8 | 0) % 8], t, .08, 3.6, .1);
+      }
+    },
+    { // 2 Dutar & Nay, D dorian, dutar ostinato in 12 steps (an usul-like 6/8 lilt), nay phrases every other cycle
+      dt: .26,
+      play(s, t) {
+        const cyc = Math.floor(s / 12), i = s % 12;
+        const ROOT = [[50, 57, 62], [50, 57, 64], [48, 55, 60], [50, 57, 62]][cyc % 4];
+        const PAT = [0, 1, 2, 1, -1, 1, 0, 1, 2, -1, 1, 2];
+        if (PAT[i] >= 0) dutar(ROOT[PAT[i]], t, i === 0 ? .075 : .05, i % 2 ? .25 : -.2);
+        if (i === 0) doira(t, true, .1); else if (i === 6) doira(t, true, .06); else if (i === 3 || i === 9) doira(t, false, .05);
+        const PH = [
+          [[0, 69, 4], [4, 67, 2], [6, 65, 2], [8, 67, 8], [16, 64, 2], [18, 62, 6]],
+          [[0, 62, 3], [3, 64, 1], [4, 65, 4], [8, 67, 4], [12, 69, 8], [20, 71, 2], [22, 69, 2]],
+          [[0, 74, 4], [4, 72, 2], [6, 71, 2], [8, 69, 6], [14, 67, 2], [16, 69, 8]],
+          [[0, 65, 2], [2, 67, 2], [4, 69, 6], [10, 67, 2], [12, 65, 4], [16, 64, 2], [18, 62, 6]]
+        ];
+        const pair = Math.floor(cyc / 2);
+        if (pair % 3 !== 0) {
+          const ph = PH[pair % 4], k = (cyc % 2) * 12 + i;
+          ph.forEach(([at, m, len]) => { if (at === k) nay(m, t, len * this.dt, .05, .1); });
+        }
+      }
+    },
+    { // 3 Keys, Dmaj9 - Bm9 - Gmaj9 - A6/9, lazy swung comping
+      dt: .36,
+      play(s, t) {
+        const CH = [[50, 57, 61, 64, 66], [47, 57, 59, 62, 66], [43, 54, 57, 59, 62], [45, 54, 57, 59, 61]];
+        const c = CH[Math.floor(s / 8) % 4], i = s % 8;
+        if (i === 0) { sub(c[0] - 12, t, .12, 2.6); c.slice(1).forEach((m, k) => ep(m, t + k * .018, .04, 3.4, (k - 1.5) * .2)); }
+        if (i === 5) c.slice(2).forEach((m, k) => ep(m, t + .06 + k * .015, .022, 1.4, (k - 1) * .2));
+        const MEL = [73, 71, 69, 66, 64, 66, 69, 71];
+        if (i === 3 && Math.floor(s / 8) % 2 === 0) ep(MEL[(s / 16 | 0) % 8] + 0, t + .05, .03, 2.2, .3);
+      }
+    }
+  ];
+  function loop() {
+    const song = SONGS[mood];
+    while (next < ctx.currentTime + .25) { if (on) song.play(step, next); step++; next += song.dt; }
+  }
+  function start() { step = 0; next = ctx.currentTime + .1; if (!tick) tick = setInterval(loop, 60); }
   function set(v) {
     on = v; btn.setAttribute('aria-pressed', v); label.textContent = v ? 'Sound on' : 'Sound off';
+    document.body.classList.toggle('music-on', v);
     try { localStorage.setItem('cau-sound', v ? '1' : '0'); } catch (e) {}
     if (v) {
       if (!ctx) build();
-      ctx.resume(); const t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(1, t, 2);
+      ctx.resume(); start(); const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(1, t, 1.2);
     } else if (ctx) {
       const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0, t, .4);
-      setTimeout(() => { if (!on) ctx.suspend(); }, 1600);
+      setTimeout(() => { if (!on) { ctx.suspend(); clearInterval(tick); tick = null; } }, 1600);
     }
   }
+  /* temporary mood switcher, so the three options can be compared on the live page */
+  const sw = document.createElement('div'); sw.id = 'moodSw';
+  sw.innerHTML = MOODS.map((m, i) => `<button type="button" data-m="${i}">${i + 1} ${m}</button>`).join('');
+  document.body.appendChild(sw);
+  const mark = () => sw.querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.m === mood));
+  mark();
+  /* on phones the switcher only shows on the map screen, so it never sits on chapter text */
+  const away = () => sw.classList.toggle('away', innerWidth <= 1000 && scrollY > innerHeight * .4);
+  addEventListener('scroll', away, { passive: true }); away();
+  sw.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mood = +b.dataset.m; mark(); try { localStorage.setItem('cau-music', mood); } catch (er) {}
+    if (!on) { set(true); return; }
+    /* quick dip so the change is clean */
+    const t = ctx.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(0, t, .08);
+    setTimeout(() => { step = 0; next = ctx.currentTime + .05; bus.gain.setTargetAtTime(1, ctx.currentTime, .15); }, 350);
+  });
   btn.addEventListener('click', () => set(!on));
   /* a visitor who turned sound on last time gets it back on their first tap or key */
   let saved = '0'; try { saved = localStorage.getItem('cau-sound') || '0'; } catch (e) {}
   if (saved === '1') {
-    const first = e => { if (e.target.closest && e.target.closest('#snd')) return; removeEventListener('pointerdown', first); removeEventListener('keydown', first); if (!on) set(true); };
+    const first = e => { if (e.target.closest && e.target.closest('#snd,#moodSw')) return; removeEventListener('pointerdown', first); removeEventListener('keydown', first); if (!on) set(true); };
     addEventListener('pointerdown', first); addEventListener('keydown', first);
   }
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
