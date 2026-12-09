@@ -37,6 +37,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #track{position:relative;z-index:1;pointer-events:none}
 #plane{transition:transform .7s var(--ease)}
 
+/* readability: soft dark pools behind chapter text, fade together with the chapter */
+.ch.left::before,#chNumbers::before,.ch.center:not(#chEnd)::before{content:'';position:absolute;z-index:-1;pointer-events:none}
+.ch.left::before{left:calc(var(--pad)*-1);top:-10%;bottom:-10%;width:calc(100% + 30vw);background:radial-gradient(ellipse 62% 58% at 32% 50%,rgba(11,24,30,.62),rgba(11,24,30,.34) 45%,rgba(11,24,30,0) 75%)}
+#chNumbers::before{left:calc(var(--pad)*-1);right:calc(var(--pad)*-1);bottom:calc(clamp(40px,9vh,100px)*-1);height:calc(100% + 30vh);background:linear-gradient(0deg,rgba(11,24,30,.7),rgba(11,24,30,.35) 50%,rgba(11,24,30,0))}
+.ch.center:not(#chEnd)::before{inset:0;background:radial-gradient(ellipse 55% 50% at 50% 50%,rgba(11,24,30,.55),rgba(11,24,30,.25) 55%,rgba(11,24,30,0) 80%)}
+#chInside .card{background:rgba(11,24,30,.42)}
+.lead,#chGlobal .row span,#chQuote p,#chNumbers p{text-shadow:0 1px 14px rgba(11,24,30,.55)}
+/* headings assemble word by word as a chapter comes in */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.w>i{display:inline-block;font-style:normal;transform:translateY(108%) rotate(4deg);transform-origin:0 100%;transition:transform 1s var(--ease);transition-delay:calc(var(--i,0)*60ms + 80ms)}
+.ch.in .w>i{transform:none}
+.ch .eyebrow,.ch .lead,#chQuote p,#chQuote cite,#chInside .card p,#chInside .chips{transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.ch:not(.in):not(#chHero) .eyebrow,.ch:not(.in) .lead,#chQuote:not(.in) p,#chQuote:not(.in) cite,#chInside:not(.in) .card p:not(.eyebrow),#chInside:not(.in) .chips{opacity:0;transform:translateY(14px)}
+.ch.in .lead,#chQuote.in p,#chInside.in .card p:not(.eyebrow){transition-delay:.35s}
+#chQuote.in cite,#chInside.in .chips{transition-delay:.5s}
+
 /* campus map on the aerial */
 #mapWrap{position:absolute;inset:0;transform-origin:56% 60%;transition:opacity .25s linear}
 #mapWrap.off{visibility:hidden}
@@ -84,7 +100,11 @@ nav{position:absolute;left:var(--pad);right:var(--pad);top:clamp(16px,2.6vw,32px
 #rail button span{opacity:0;transform:translateX(6px);transition:opacity .3s,transform .4s var(--ease)}
 #rail:hover button span,#rail button.on span{opacity:1;transform:none}
 #rail button.on{color:#fff}
-#rail button.on i{width:38px;background:var(--accent)}
+#rail button i{position:relative;overflow:hidden}
+#rail button i::after{content:'';position:absolute;inset:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s linear}
+#rail button.on i{width:52px;background:rgba(255,255,255,.28)}
+#rail button.on i::after{transform:scaleX(var(--p,0))}
+#rail button.done i{background:rgba(194,106,63,.55)}
 
 #loading{position:absolute;left:50%;bottom:28px;transform:translate(-50%,10px);display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:rgba(11,24,30,.6);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:12px;letter-spacing:.08em;opacity:0;transition:opacity .3s,transform .4s var(--ease)}
 #loading.show{opacity:1;transform:translate(-50%,0)}
@@ -220,7 +240,7 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv,#heroCard{opacity:1;transform:none}
+  .rv,#heroCard,.w>i{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -412,6 +432,26 @@ const CH = [
 ];
 CH.forEach(c => { c.node = $(c.el); c.v = -1; });
 
+/* wrap every word of a heading so it can rise in on its own */
+function split(el) {
+  let n = 0;
+  const walk = node => [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(' '); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        const i = document.createElement('i'); i.textContent = part; i.style.setProperty('--i', n++);
+        w.append(i); frag.append(w);
+      });
+      ch.replaceWith(frag);
+    } else if (ch.nodeType === 1 && ch.tagName !== 'BR') walk(ch);
+  });
+  walk(el);
+}
+$$('.ch:not(#chHero) h2, #chInside h3, #chQuote blockquote').forEach(split);
+
 const schools = $$('#chSchools li');
 CH[2].on = t => schools.forEach((li, j) => li.classList.toggle('lit', t > .06 + j * .13));
 const nums = $$('#chNumbers [data-to]').map(b => ({ to: +b.dataset.to, s: b.querySelector('span'), last: -1 }));
@@ -505,7 +545,7 @@ function select(b) {
 /* the choice follows the visitor through the tour */
 function personalize() {
   schools.forEach((li, j) => li.classList.toggle('sel', !!selected && j === selected.i));
-  $('#endH').textContent = selected ? `Your place is in ${selected.school}.` : 'Your place is here.';
+  $('#endH').textContent = selected ? `Your place is in ${selected.school}.` : 'Your place is here.'; split($('#endH'));
   $('#endSub').textContent = selected
     ? `Start your path at the ${selected.name}. Join the waiting list and the admissions team will walk you through the next steps.`
     : 'Choose your school and join the waiting list. The admissions team will walk you through the next steps.';
@@ -722,11 +762,19 @@ function render() {
       else { mapWrap.style.opacity = hlC.style.opacity = hlG.style.opacity = v.toFixed(3); mapWrap.classList.toggle('off', v < .5); }
       c.node.style.transform = reduce ? '' : `translate3d(0,${((1 - ease(i)) * 40 - (1 - ease(o)) * 40).toFixed(1)}px,0)`;
       c.v = v;
+      if (v > .15 && !c.inn) { c.inn = true; c.node.classList.add('in'); }
+      else if (v === 0 && c.inn) { c.inn = false; c.node.classList.remove('in'); }
     }
     if (c.on && v > 0) c.on(clamp((P - a) / span));
   });
   let act = 0; railItems.forEach((it, j) => { if (P >= (it.c.noIn ? 0 : it.c.r[0] + fadeLen(it.c) * .5)) act = j; });
-  railItems.forEach((it, j) => it.b.classList.toggle('on', j === act));
+  railItems.forEach((it, j) => {
+    it.b.classList.toggle('on', j === act); it.b.classList.toggle('done', j < act);
+    if (j === act) {
+      const a = it.c.noIn ? 0 : it.c.r[0], nx = railItems[j + 1], b = nx ? nx.c.r[0] : TOTAL;
+      it.b.style.setProperty('--p', clamp((P - a) / (b - a)).toFixed(3));
+    }
+  });
   bar.style.transform = `scaleX(${(P / TOTAL).toFixed(4)})`;
 }
 
