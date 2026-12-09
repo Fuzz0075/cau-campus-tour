@@ -1008,67 +1008,61 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
 </script>
 
 <script>
-/* Generative ambient score: built live with the Web Audio API, no audio file and no licence to worry about.
-   Detuned pads through a slow filter, sparse glassy pings in a feedback delay, a breath of filtered noise.
-   The filter opens as the visitor walks deeper into the tour. Off by default. */
+/* Nature soundscape, built live with the Web Audio API (no audio file, no licence): a soft brook and
+   occasional distant birds. Nothing tonal, no drones. Off by default. */
 (() => {
   const btn = document.getElementById('snd'), label = btn.querySelector('.sl');
-  let ctx, master, filt, on = false, timers = [];
-  const CHORDS = [[38, 45, 53, 60, 64], [41, 48, 55, 60, 67], [36, 43, 50, 57, 62], [43, 50, 55, 62, 65]];
-  const PENT = [62, 64, 67, 69, 72, 74, 76];
-  const hz = m => 440 * Math.pow(2, (m - 69 + (m < 60 ? 12 : 0)) / 12); /* lift the low voices out of hum range */
-  function impulse(sec) {
-    const n = ctx.sampleRate * sec, b = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
-    return b;
-  }
+  let ctx, master, on = false, timers = [];
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
-    const verb = ctx.createConvolver(); verb.buffer = impulse(4.5);
-    const wet = ctx.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
-    filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 520; filt.Q.value = .2;
-    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = .03; lfoG.gain.value = 120;
-    lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
-    const pad = ctx.createGain(); pad.gain.value = .5; filt.connect(pad); pad.connect(master); pad.connect(verb);
-    /* five voices, two detuned oscillators each, glide to the next chord */
-    const voices = CHORDS[0].map((m, i) => {
-      const g = ctx.createGain(); g.gain.value = .032; g.connect(filt);
-      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      if (pan) { pan.pan.value = (i - 2) * .3; g.disconnect(); g.connect(pan); pan.connect(filt); }
-      const os = [-2, 2].map((det, j) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m); o.detune.value = det; o.connect(g); o.start(); return o; });
-      return os;
+    /* brook: brown noise split into a few bands whose levels wander, which reads as running water */
+    const len = ctx.sampleRate * 6, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const water = ctx.createGain(); water.gain.value = .55; water.connect(master);
+    const bands = [[320, .8, .5], [700, 1.2, .35], [1400, 1.6, .22], [2600, 2, .1]].map(([f, q, g]) => {
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+      const vg = ctx.createGain(); vg.gain.value = g; src.connect(bp); bp.connect(vg); vg.connect(water);
+      return { bp, vg, f, g };
     });
-    let ci = 0;
-    timers.push(setInterval(() => {
-      ci = (ci + 1) % CHORDS.length; const t = ctx.currentTime;
-      voices.forEach((os, i) => os.forEach(o => o.frequency.setTargetAtTime(hz(CHORDS[ci][i]), t, 4)));
-    }, 22000));
-    /* glassy pings through a ping-pong-ish delay */
-    const dl = ctx.createDelay(2), fb = ctx.createGain(), dlF = ctx.createBiquadFilter();
-    dl.delayTime.value = .62; fb.gain.value = .3; dlF.type = 'highpass'; dlF.frequency.value = 500;
-    dl.connect(dlF); dlF.connect(fb); fb.connect(dl); dlF.connect(master); dlF.connect(verb);
-    const ping = () => {
-      if (!on) { timers.push(setTimeout(ping, 2000)); return; }
-      const t = ctx.currentTime + .02, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = hz(PENT[Math.random() * PENT.length | 0] + (Math.random() < .12 ? 12 : 0));
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + .06); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
-      o.connect(g); g.connect(dl); g.connect(verb); o.start(t); o.stop(t + 3.3);
-      timers.push(setTimeout(ping, 3500 + Math.random() * 5500));
+    src.start();
+    const babble = () => {
+      const t = ctx.currentTime;
+      bands.forEach(b => {
+        b.vg.gain.setTargetAtTime(b.g * (.55 + Math.random() * .9), t, .08 + Math.random() * .25);
+        b.bp.frequency.setTargetAtTime(b.f * (.85 + Math.random() * .3), t, .2);
+      });
+      timers.push(setTimeout(babble, 120 + Math.random() * 380));
     };
-    timers.push(setTimeout(ping, 2500));
-    /* air: soft band-passed noise */
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
-    const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1800; nf.Q.value = .6;
-    const ng = ctx.createGain(); ng.gain.value = .012; /* noise layer removed: it read as a buzz */
-    /* the deeper into the tour, the brighter the pad */
-    timers.push(setInterval(() => {
-      const t = window.__tour ? window.__tour() : null, k = t ? t.P / t.TOTAL : 0;
-      filt.frequency.setTargetAtTime(480 + 420 * k, ctx.currentTime, 2);
-    }, 500));
+    babble();
+    /* birds: short whistled phrases from a few made-up species, panned around, with a little room */
+    const room = ctx.createConvolver(), n = ctx.sampleRate * 1.6, ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .25; room.connect(wet); wet.connect(master);
+    function note(t, f0, f1, dur, vol, pan) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(master); p.connect(room); } else { g.connect(master); g.connect(room); }
+      o.start(t); o.stop(t + dur + .05);
+    }
+    const SONGS = [
+      (t, b, v, p) => { for (let k = 0; k < 3; k++) note(t + k * .16, b * 1.1, b * 1.35, .11, v, p); },                       /* tsee-tsee-tsee */
+      (t, b, v, p) => { note(t, b * 1.3, b * .9, .22, v, p); note(t + .3, b * 1.25, b * .85, .26, v * .9, p); },              /* soft two-note call */
+      (t, b, v, p) => { for (let k = 0; k < 6; k++) note(t + k * .07, b * (1.2 - k * .04), b * (1.45 - k * .04), .05, v * .8, p); }, /* little trill */
+      (t, b, v, p) => { note(t, b * .8, b * 1.4, .18, v, p); note(t + .24, b * 1.4, b * 1.0, .14, v * .7, p); }              /* rising whistle */
+    ];
+    const sing = () => {
+      if (on) {
+        const t = ctx.currentTime + .05, base = 2200 + Math.random() * 1600, vol = .018 + Math.random() * .02, pan = Math.random() * 1.6 - .8;
+        const song = SONGS[Math.random() * SONGS.length | 0]; song(t, base, vol, pan);
+        if (Math.random() < .35) song(t + .9 + Math.random() * .6, base * (.97 + Math.random() * .06), vol * .8, pan);
+      }
+      timers.push(setTimeout(sing, 2600 + Math.random() * 6000));
+    };
+    timers.push(setTimeout(sing, 1500));
   }
   function set(v) {
     on = v; btn.setAttribute('aria-pressed', v); label.textContent = v ? 'Sound on' : 'Sound off';
@@ -1076,7 +1070,7 @@ window.__tour = () => ({ P, T, TOTAL, clips: Object.values(clips).map(c => c.k +
     if (v) {
       if (!ctx) build();
       ctx.resume(); const t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(.8, t, 2.5);
+      master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(.7, t, 2);
     } else if (ctx) {
       const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0, t, .4);
       setTimeout(() => { if (!on) ctx.suspend(); }, 1600);
