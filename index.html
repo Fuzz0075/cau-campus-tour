@@ -267,8 +267,8 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 #preBg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pre-mid{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:16px;pointer-events:none;transition:opacity .5s,transform 1.1s cubic-bezier(.76,0,.24,1)}
 #pre.out .pre-mid{opacity:0;transform:translateY(60px)}
-/* only the CAU mark of the official logo (left 376 of 1680 px) */
-.pre-logo{position:relative;width:clamp(200px,30vw,400px);aspect-ratio:376/142;overflow:hidden;user-select:none}
+/* full official logo (mark + Central Asian University), QS badge cropped off; half the old height */
+.pre-logo{position:relative;width:clamp(220px,36vw,520px);aspect-ratio:1093/142;overflow:hidden;user-select:none}
 .pre-logo img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 .pre-logo .o{opacity:.16}
 .pre-logo .f{position:absolute;inset:0;clip-path:inset(calc((1 - var(--p,0)) * 100%) 0 0 0)}
@@ -324,7 +324,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
   <canvas id="preBg"></canvas>
   <div class="pre-mid">
     <div class="pre-logo"><img class="o" src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""><span class="f"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""></span></div>
-    <div class="pre-meta"><span>Central Asian University</span><span><b id="prePct">000</b> / 100</span></div>
+    <div class="pre-meta"><span>Campus tour</span><span><b id="prePct">000</b> / 100</span></div>
   </div>
 </div>
 <script>
