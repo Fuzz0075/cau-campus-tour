@@ -101,8 +101,8 @@ h1,h2{font-weight:800;letter-spacing:-.04em;line-height:.96}
 .ch.center{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--pad)}
 
 #chHero{inset:0}
-#chHero .txt{position:absolute;left:var(--pad);bottom:clamp(110px,16vh,170px)}
-#chHero h1{font-size:clamp(56px,9.4vw,156px);margin-top:18px;text-shadow:0 4px 30px rgba(11,24,30,.35)}
+#chHero .txt{position:absolute;left:var(--pad);bottom:calc(var(--u)*92)}
+#chHero h1{font-size:calc(var(--u)*72);margin-top:14px;white-space:nowrap;text-shadow:0 4px 30px rgba(11,24,30,.35)}
 #chHero h1 span{display:inline-block}
 #heroCard{position:absolute;right:var(--pad);bottom:clamp(28px,5vh,48px);width:min(410px,32vw);padding:26px 28px}
 .ceb{font-size:10.5px;letter-spacing:.3em;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.8)}
@@ -127,7 +127,7 @@ h1,h2{font-weight:800;letter-spacing:-.04em;line-height:.96}
 .btn svg{width:16px;height:16px}
 #chSchools li.sel{color:var(--accent2)}
 #chSchools li.sel::after{content:'your school';font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-left:6px;align-self:center}
-#cue{position:absolute;left:var(--pad);bottom:clamp(28px,5vh,48px);display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.85)}
+#cue{position:absolute;left:var(--pad);bottom:calc(var(--u)*30);display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.85)}
 #cue i{width:22px;height:36px;border:1.5px solid rgba(255,255,255,.7);border-radius:12px;position:relative}
 #cue i::after{content:'';position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:cue 1.8s var(--ease) infinite}
 @keyframes cue{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
@@ -204,7 +204,7 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
   #heroCard .name{margin-top:8px}
   #heroCard hr{margin:12px 0 10px}
   .btn{height:44px;margin-top:12px}
-  #chHero h1{font-size:clamp(44px,13vw,64px)}
+  #chHero h1{font-size:clamp(40px,11.5vw,58px);white-space:normal}
   .stats dd{font-size:24px}
   #cue{display:none}
   .ch.left{max-width:none;right:var(--pad);justify-content:flex-end;padding-bottom:44px}
@@ -259,7 +259,7 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
   <section id="chHero" class="ch">
     <div class="txt">
       <p class="eyebrow rv" style="--d:.05s">Central Asian University · Tashkent</p>
-      <h1><span class="rv" style="--d:.12s">Your</span> <span class="rv" style="--d:.2s">future</span><br><span class="rv" style="--d:.28s">starts</span> <span class="rv" style="--d:.36s">here</span></h1>
+      <h1><span class="rv" style="--d:.12s">Your</span> <span class="rv" style="--d:.2s">future</span> <span class="rv" style="--d:.28s">starts</span> <span class="rv" style="--d:.36s">here</span></h1>
     </div>
     <div id="cue"><i></i>Scroll to walk the campus</div>
     <aside id="heroCard" class="glass" aria-live="polite">
