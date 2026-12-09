@@ -42,15 +42,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #mapWrap.off{visibility:hidden}
 #mapWrap.off .hit{pointer-events:none}
 #map,.hl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hl{pointer-events:none}
+.hl{pointer-events:none;transform-origin:56% 60%}
 #hlC{mix-blend-mode:color}
 #hlG{mix-blend-mode:screen}
-.hl g{opacity:0;transition:opacity .18s linear}
-.hl g.idle{opacity:.42;animation:breathe 3.2s ease-in-out infinite}
+.hl g{opacity:0;transition:opacity .25s linear}
+.hl g.idle{opacity:.3}
 .hl g.on{opacity:1}
-@keyframes breathe{50%{opacity:.22}}
-#hlC rect{fill:#e2763d}
-#hlG rect{fill:#b4582a;opacity:.3;filter:blur(3.5px)}
+#hlC rect{fill:#e2763d;filter:blur(2px)}
+#hlG rect{fill:#b4582a;opacity:.32;filter:blur(5px)}
+#map .ol{display:none}
 #map .hit{fill:transparent;cursor:pointer;pointer-events:all}
 #map .ol{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;transition:opacity .15s;filter:drop-shadow(0 0 4px rgba(194,106,63,.85))}
 #map .ol.hov{opacity:.75}
@@ -229,9 +229,9 @@ footer .legal{margin-top:56px;font-size:12px;color:rgba(255,255,255,.45);display
   <div id="plane">
     <img id="still" alt="Aerial view of the campus">
     <canvas id="cv"></canvas>
+    <svg id="hlC" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg id="hlG" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div id="mapWrap">
-      <svg id="hlC" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <svg id="hlG" class="hl" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg id="map" viewBox="0 0 1000 565.5" preserveAspectRatio="none" aria-label="Campus map: choose a school"></svg>
       <div id="pinA" class="anchor">
         <div id="pin"><div class="ring"></div>
@@ -701,7 +701,7 @@ function render() {
   const t = clamp((P - s.a) / s.len);
   if (s.k === null) {
     setCanvas(false); curClip = null; loading.classList.remove('show');
-    still.style.transform = mapWrap.style.transform = reduce ? '' : `scale(${(1 + .08 * ease(t)).toFixed(4)})`;
+    still.style.transform = mapWrap.style.transform = hlC.style.transform = hlG.style.transform = reduce ? '' : `scale(${(1 + .08 * ease(t)).toFixed(4)})`;
     setFocus(selected && narrow() ? clamp(selected.cx / 1000, .12, .88) : .56);
   } else {
     const k = s.k === 'hold' ? 'c7' : s.k, ok = drawClip(k, s.k === 'hold' ? 1 : t);
@@ -719,7 +719,7 @@ function render() {
       c.node.style.opacity = v.toFixed(3);
       c.node.style.visibility = v > .002 ? 'visible' : 'hidden';
       if (c.el !== '#chHero') c.node.style.pointerEvents = v > .5 ? 'auto' : 'none';
-      else { mapWrap.style.opacity = v.toFixed(3); mapWrap.classList.toggle('off', v < .5); }
+      else { mapWrap.style.opacity = hlC.style.opacity = hlG.style.opacity = v.toFixed(3); mapWrap.classList.toggle('off', v < .5); }
       c.node.style.transform = reduce ? '' : `translate3d(0,${((1 - ease(i)) * 40 - (1 - ease(o)) * 40).toFixed(1)}px,0)`;
       c.v = v;
     }
