@@ -260,22 +260,31 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
 }
 @media (max-width:1000px) and (max-height:760px){#chHero .explore{display:none}}
 
-/* preloader: the logo fills as the tour loads, dot field follows the cursor */
+/* preloader: dark cinematic field (blurred campus, warm light under the cursor, film grain), hairline rows, logo fills as the tour loads */
 html.pre-lock,html.pre-lock body{overflow:hidden}
-#pre{position:fixed;inset:0;z-index:100;background:var(--ink);display:grid;place-items:center;transition:transform 1.1s cubic-bezier(.76,0,.24,1)}
+#pre{position:fixed;inset:0;z-index:100;background:#0a0909;overflow:hidden;transition:transform 1.2s cubic-bezier(.76,0,.24,1)}
 #pre.out{transform:translateY(-100%)}
-#preBg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pre-mid{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:16px;pointer-events:none;transition:opacity .5s,transform 1.1s cubic-bezier(.76,0,.24,1)}
-#pre.out .pre-mid{opacity:0;transform:translateY(60px)}
-/* full official logo (mark + Central Asian University), QS badge cropped off; half the old height */
-.pre-logo{position:relative;width:clamp(220px,36vw,520px);aspect-ratio:1093/142;overflow:hidden;user-select:none}
+#pre .ph{position:absolute;inset:-8%;background:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&w=1280&q=70") center/cover no-repeat;filter:blur(30px) brightness(.42) saturate(.85);transform:translate3d(var(--px,0),var(--py,0),0) scale(1.08);transition:opacity 1.6s ease;opacity:0;will-change:transform}
+#pre .ph.on{opacity:1}
+#pre .lt{position:absolute;inset:0;background:radial-gradient(38vmax 38vmax at var(--lx,50%) var(--ly,45%),rgba(255,214,170,.20),rgba(255,214,170,0) 70%);mix-blend-mode:screen;pointer-events:none}
+#pre .vg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,rgba(10,9,9,0) 40%,rgba(10,9,9,.85) 100%),linear-gradient(180deg,rgba(10,9,9,.55),rgba(10,9,9,0) 25%,rgba(10,9,9,0) 70%,rgba(10,9,9,.7))}
+#pre .gr{position:absolute;inset:-50%;opacity:.09;background-size:180px 180px;animation:grain .9s steps(6) infinite;pointer-events:none}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(-2%,6%)}}
+.pre-top{position:absolute;left:var(--pad);right:var(--pad);top:calc(50% - clamp(90px,14vh,150px));display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.16);font-size:12px;color:rgba(255,255,255,.45)}
+.pre-top div:last-child{text-align:right}
+.pre-top b{display:block;margin-top:4px;font-weight:400;font-size:14px;color:rgba(255,255,255,.92)}
+.pre-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .6s,transform 1.2s cubic-bezier(.76,0,.24,1)}
+#pre.out .pre-mid{opacity:0;transform:translate(-50%,calc(-50% + 60px))}
+/* full official logo (mark + Central Asian University), QS badge cropped off */
+.pre-logo{position:relative;width:clamp(220px,34vw,500px);aspect-ratio:1093/142;overflow:hidden;user-select:none}
 .pre-logo img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
-.pre-logo .o{opacity:.16}
-.pre-logo .f{position:absolute;inset:0;clip-path:inset(calc((1 - var(--p,0)) * 100%) 0 0 0)}
-.lg{display:block;position:relative;height:30px;aspect-ratio:1093/142;overflow:hidden}
-.lg img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
-.pre-meta{display:flex;justify-content:space-between;gap:24px;font-size:12px;font-weight:500;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
-.pre-meta b{font-weight:500;color:#fff}
+.pre-logo .o{opacity:.14}
+.pre-logo .f{position:absolute;inset:0;clip-path:inset(0 calc((1 - var(--p,0)) * 100%) 0 0)}
+.pre-bot{position:absolute;left:50%;bottom:clamp(28px,6vh,56px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pre-bot b{font-weight:400;color:#fff}
+.pre-bar{width:120px;height:1px;background:rgba(255,255,255,.18);position:relative;overflow:hidden}
+.pre-bar i{position:absolute;inset:0;background:#fff;transform-origin:0 50%;transform:scaleX(var(--p,0))}
+@media (prefers-reduced-motion:reduce){#pre .gr{animation:none}}
 
 /* sound toggle: speaker crossed out when muted, waves pulsing when playing */
 .np.snd{margin-left:10px;gap:8px}
@@ -332,58 +341,45 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 <body>
 <link rel="preload" as="image" href="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png">
 <div id="pre" aria-hidden="true">
-  <canvas id="preBg"></canvas>
-  <div class="pre-mid">
-    <div class="pre-logo"><img class="o" src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""><span class="f"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""></span></div>
-    <div class="pre-meta"><span>Campus tour</span><span><b id="prePct">000</b> / 100</span></div>
-  </div>
+  <div class="ph"></div><div class="lt"></div><div class="vg"></div><div class="gr"></div>
+  <div class="pre-top"><div>Campus tour<b>Six schools, one campus</b></div><div>Location<b>Tashkent</b></div></div>
+  <div class="pre-mid"><div class="pre-logo"><img class="o" src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""><span class="f"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""></span></div></div>
+  <div class="pre-bot"><div class="pre-bar"><i></i></div><span>Loading <b id="prePct">000</b></span></div>
 </div>
 <script>
 (() => {
   const root = document.documentElement; root.classList.add('pre-lock');
-  const pre = document.getElementById('pre'), logo = pre.querySelector('.pre-logo'), pct = document.getElementById('prePct');
-  const cv = document.getElementById('preBg'), g = cv.getContext('2d');
+  const pre = document.getElementById('pre'), pct = document.getElementById('prePct');
+  const ph = pre.querySelector('.ph'), gr = pre.querySelector('.gr');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, dpr, dots = [], GAP;
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    GAP = W < 700 ? 22 : 28; dots = [];
-    for (let y = GAP / 2; y < H; y += GAP) for (let x = GAP / 2; x < W; x += GAP) dots.push({ x, y, o: Math.random() * 6.28 });
-  }
-  size(); addEventListener('resize', size);
-  const m = { x: -999, y: -999, tx: -999, ty: -999, last: 0 };
-  const move = e => { const t = e.touches ? e.touches[0] : e; m.tx = t.clientX; m.ty = t.clientY; m.last = performance.now(); };
+  /* film grain: one small noise tile, shifted in steps by CSS */
+  const n = document.createElement('canvas'); n.width = n.height = 180; const nx = n.getContext('2d'), id = nx.createImageData(180, 180);
+  for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255 | 0; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  nx.putImageData(id, 0, 0); gr.style.backgroundImage = `url(${n.toDataURL()})`;
+  const bg = new Image(); bg.onload = () => ph.classList.add('on');
+  bg.src = getComputedStyle(ph).backgroundImage.slice(5, -2);
+  const m = { x: .5, y: .45, tx: .5, ty: .45, last: 0 };
+  const move = e => { const t = e.touches ? e.touches[0] : e; m.tx = t.clientX / innerWidth; m.ty = t.clientY / innerHeight; m.last = performance.now(); };
   addEventListener('pointermove', move, { passive: true }); addEventListener('touchmove', move, { passive: true });
   let shown = 0, target = 0, real = 0, t0 = performance.now(), doneCb = null, finished = false, raf;
   function frame(now) {
     const el = (now - t0) / 1000;
-    /* idle: the light drifts on its own so the field is alive on phones too */
-    if (now - m.last > 1800) { m.tx = W * (.5 + .32 * Math.sin(el * .55)); m.ty = H * (.5 + .28 * Math.sin(el * .8 + 1)); }
-    if (m.x < -900) { m.x = m.tx; m.y = m.ty; }
-    m.x += (m.tx - m.x) * .12; m.y += (m.ty - m.y) * .12;
+    /* idle: the light wanders by itself, so phones get the same life */
+    if (now - m.last > 1800) { m.tx = .5 + .3 * Math.sin(el * .45); m.ty = .45 + .22 * Math.sin(el * .7 + 1); }
+    m.x += (m.tx - m.x) * .06; m.y += (m.ty - m.y) * .06;
+    pre.style.setProperty('--lx', (m.x * 100).toFixed(2) + '%'); pre.style.setProperty('--ly', (m.y * 100).toFixed(2) + '%');
+    if (!reduce) { pre.style.setProperty('--px', ((.5 - m.x) * 40).toFixed(1) + 'px'); pre.style.setProperty('--py', ((.5 - m.y) * 30).toFixed(1) + 'px'); }
     target = Math.max(real, Math.min(.88, 1 - Math.exp(-el / 2.2)));
-    shown += (target - shown) * (reduce ? 1 : .08); if (target - shown < .002) shown = target;
-    logo.style.setProperty('--p', shown.toFixed(4)); pct.textContent = String(Math.round(shown * 100)).padStart(3, '0');
-    g.clearRect(0, 0, W, H);
-    const R = Math.min(W, H) * .32, glow = g.createRadialGradient(m.x, m.y, 0, m.x, m.y, R * 1.2);
-    glow.addColorStop(0, 'rgba(233,231,120,.10)'); glow.addColorStop(1, 'rgba(233,231,120,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, W, H);
-    for (const d of dots) {
-      const dx = d.x - m.x, dy = d.y - m.y, dist = Math.hypot(dx, dy), k = Math.max(0, 1 - dist / R), e = k * k;
-      const push = e * 14, nx = dist ? dx / dist : 0, ny = dist ? dy / dist : 0;
-      const tw = .5 + .5 * Math.sin(el * 1.4 + d.o);
-      g.fillStyle = e > .02 ? `rgba(${255 - 22 * e | 0},${255 - 24 * e | 0},${255 - 135 * e | 0},${(.1 + .75 * e).toFixed(3)})` : `rgba(255,255,255,${(.07 + .05 * tw).toFixed(3)})`;
-      g.beginPath(); g.arc(d.x + nx * push, d.y + ny * push, .9 + 1.6 * e, 0, 6.283); g.fill();
-    }
-    if (real >= 1 && shown >= .999 && !finished) { finished = true; setTimeout(leave, reduce ? 0 : 280); }
+    shown += (target - shown) * (reduce ? 1 : .07); if (target - shown < .002) shown = target;
+    pre.style.setProperty('--p', shown.toFixed(4)); pct.textContent = String(Math.round(shown * 100)).padStart(3, '0');
+    if (real >= 1 && shown >= .999 && !finished) { finished = true; setTimeout(leave, reduce ? 0 : 350); }
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
   function leave() {
     pre.classList.add('out'); root.classList.remove('pre-lock');
-    setTimeout(() => doneCb && doneCb(), reduce ? 0 : 380);
-    setTimeout(() => { cancelAnimationFrame(raf); pre.remove(); }, reduce ? 0 : 1150);
+    setTimeout(() => doneCb && doneCb(), reduce ? 0 : 420);
+    setTimeout(() => { cancelAnimationFrame(raf); pre.remove(); }, reduce ? 0 : 1250);
   }
   window.PRE = { set: v => { real = Math.max(real, Math.min(1, v)); }, onDone: cb => { doneCb = cb; } };
   setTimeout(() => window.PRE.set(1), 9000); /* never hold visitors longer than this */
