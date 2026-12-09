@@ -159,17 +159,18 @@ h1,h2,blockquote{font-weight:400;letter-spacing:-.025em;line-height:1.04;text-wr
 #chSchools li.lit{color:#fff;transform:translateX(8px)}
 #chSchools li.sel{color:var(--yellow)}
 #chSchools li.sel::after{content:'your school';align-self:center;font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--yellow);color:var(--ink)}
-#chSchools h2{max-width:none}
+#chSchools h2,#chGlobal h2{max-width:none;font-size:clamp(30px,3.2vw,50px)!important;margin-top:36px!important}
+#chSchools li{font-size:clamp(18px,1.6vw,26px)!important}
 
 #chNumbers .grid{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:clamp(28px,5vw,90px);margin-top:44px}
 #chNumbers b{display:block;font-size:clamp(64px,8.6vw,150px);font-weight:300;letter-spacing:-.06em;line-height:.85;font-variant-numeric:tabular-nums}
 #chNumbers b small{font-size:.4em;color:var(--yellow);margin-left:4px;letter-spacing:0}
 #chNumbers p{font-size:15px;color:rgba(255,255,255,.85);margin-top:14px}
 
-#chGlobal .rows{display:grid;gap:0;margin-top:34px;max-width:620px}
-#chGlobal .row{display:grid;grid-template-columns:110px 1fr;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.25);opacity:.3;transition:opacity .5s}
+#chGlobal .rows{display:grid;gap:0;margin-top:24px;max-width:620px}
+#chGlobal .row{display:grid;grid-template-columns:110px 1fr;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid rgba(255,255,255,.25);opacity:.3;transition:opacity .5s}
 #chGlobal .row.lit{opacity:1}
-#chGlobal .row b{font-size:clamp(30px,3vw,46px);font-weight:300;letter-spacing:-.04em}
+#chGlobal .row b{font-size:clamp(26px,2.4vw,38px);font-weight:300;letter-spacing:-.04em}
 #chGlobal .row span{font-size:16px;line-height:1.45;color:rgba(255,255,255,.9)}
 #chGlobal h2{margin-top:44px}
 
