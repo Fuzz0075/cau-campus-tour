@@ -293,14 +293,25 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 @media (max-width:1000px){.logo .lg{aspect-ratio:376/142;height:16px}}
 
 /* numbered dots on the campus blocks */
-.bdot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);font:600 13px/1 'Figtree',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;pointer-events:auto;transition:transform .3s var(--ease),opacity .3s}
-.bdot b{position:relative;font-weight:600}
-.bdot i{position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.85);animation:bping 2s ease-out infinite}
-.bdot:nth-of-type(2n) i{animation-delay:.5s}.bdot:nth-of-type(3n) i{animation-delay:1s}
-.bdot:hover{transform:scale(1.12);background:var(--yellow)}
-.bdot.sel{opacity:0;pointer-events:none;transform:scale(.6)}
-@keyframes bping{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bdot i{animation:none;opacity:.5}}
+#planeTop{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s var(--ease)}
+#planeTop.dragging{transition:none}
+#pin,#tag{display:none!important}
+/* marker: a small white point with a soft breathing halo, name in a white tag above */
+.bdot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.bdot::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22),0 2px 10px rgba(0,0,0,.35);transition:background .25s,box-shadow .25s,transform .3s var(--ease)}
+.bdot i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:1px solid rgba(255,255,255,.7);animation:bping 2.6s ease-out infinite;pointer-events:none}
+.bdot:nth-of-type(2n) i{animation-delay:.8s}.bdot:nth-of-type(3n) i{animation-delay:1.6s}
+.bdot span{position:absolute;bottom:calc(50% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 8px;border-radius:7px;background:rgba(255,255,255,.92);color:var(--ink);font:500 12px/1.2 'Figtree',system-ui,sans-serif;letter-spacing:-.01em;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:background .25s,color .25s,transform .3s var(--ease)}
+.bdot span::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:6px;background:rgba(255,255,255,.8)}
+.bdot:hover span{background:var(--yellow)}
+.bdot:hover::before{transform:scale(1.25)}
+.bdot.sel::before{background:var(--accent);box-shadow:0 0 0 4px rgba(240,98,60,.3),0 2px 10px rgba(0,0,0,.35)}
+.bdot.sel i{border-color:var(--accent)}
+.bdot.sel span{background:var(--ink);color:#fff}
+.bdot.sel span::before{content:'Your school · ';color:rgba(255,255,255,.6)}
+.bdot.sel span::after{background:var(--ink)}
+@keyframes bping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bdot i{animation:none;opacity:.4}}
 #plane.dragging{transition:none}
 #stage{touch-action:pan-y}
 #mapHint{display:none}
@@ -395,6 +406,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
     </div>
   </div>
   <div id="shade"></div>
+  <div id="planeTop"></div>
 </div>
 
 <div id="ui">
@@ -429,7 +441,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
         <hr>
         <dl class="stats" id="cStats"></dl>
       </div>
-      <button class="btn ghost" id="cBtn"><span>Tap a numbered dot on the map</span></button>
+      <button class="btn ghost" id="cBtn"><span>Tap a school on the map</span></button>
     </aside>
   </section>
 
@@ -611,8 +623,11 @@ const BLOCKS = [
 const DEF = { eb: 'Campus map', num: '6', left: 'schools on one campus',
   stats: [['Students', '2400+'], ['Professors', '216'], ['Programs', '18']] };
 const NS = 'http://www.w3.org/2000/svg', svgMap = $('#map'), hlC = $('#hlC'), hlG = $('#hlG'), mapWrap = $('#mapWrap');
+/* markers sit above the darkening shade so they stay crisp white */
+const planeTop = $('#planeTop'); planeTop.append(mapWrap);
 const rects = (b, cls) => { const g = document.createElementNS(NS, 'g'); b.houses.forEach(([cx, cy, w, hh]) => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', cx - w / 2); r.setAttribute('y', cy - hh / 2); r.setAttribute('width', w); r.setAttribute('height', hh); r.setAttribute('rx', hh * .3); if (cls) r.setAttribute('class', cls); g.append(r); }); return g; };
 let selected = null, hovered = null, swapT;
+const LBL = { medicine: 'Medicine', dentistry: 'Dentistry', engineering: 'Engineering', architecture: 'Architecture', business: 'Business', hospitality: 'Hospitality' };
 BLOCKS.forEach((b, i) => {
   b.i = i;
   const xs = b.houses.map(h => h[0]); b.cx = (Math.min(...xs) + Math.max(...xs)) / 2;
@@ -623,10 +638,10 @@ BLOCKS.forEach((b, i) => {
   hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(b); });
   hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover(null); });
   hit.addEventListener('click', () => select(b));
-  /* a pulsing numbered dot on every block, so it is obvious what to tap */
+  /* a quiet marker with the school name on every block, so it is obvious what to tap */
   const cy = b.houses.reduce((a, h) => a + h[1], 0) / b.houses.length;
   const dot = document.createElement('button'); dot.type = 'button'; dot.className = 'bdot';
-  dot.setAttribute('aria-label', 'Choose ' + b.school); dot.innerHTML = `<i></i><b>${i + 1}</b>`;
+  dot.setAttribute('aria-label', 'Choose ' + b.school); dot.innerHTML = `<i></i><span>${LBL[b.id]}</span>`;
   dot.style.left = (b.cx / 10) + '%'; dot.style.top = (cy / 5.655) + '%';
   dot.addEventListener('click', () => select(b));
   dot.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(b); });
@@ -652,7 +667,7 @@ const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
 function setBtn() {
   const btn = $('#cBtn');
   if (selected) { btn.className = 'btn solid'; btn.innerHTML = 'Walk to ' + (selected.short || selected.school) + ' ' + ARROW; }
-  else { btn.className = 'btn ghost'; btn.innerHTML = '<span>' + (hovered ? 'Click to drop your pin' : 'Tap a numbered dot on the map') + '</span>'; }
+  else { btn.className = 'btn ghost'; btn.innerHTML = '<span>' + (hovered ? 'Click to drop your pin' : 'Tap a school on the map') + '</span>'; }
 }
 function hover(b) {
   if (P > SEG[0].b * .8) return;
@@ -700,12 +715,12 @@ $('#cBtn').addEventListener('click', () => { if (selected) goTo(CH[1]); });
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved) {
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
-      drag.moved = true; plane.classList.add('dragging'); hint.classList.add('gone');
+      drag.moved = true; plane.classList.add('dragging'); planeTop.classList.add('dragging'); hint.classList.add('gone');
     }
     const span = (+plane.dataset.w || innerWidth) - innerWidth;
     if (span > 0) { userF = clamp(drag.f - dx / span); wantF = focus = userF; layout(); }
   }, { passive: true });
-  const end = () => { if (drag && drag.moved) swallow = true; drag = null; plane.classList.remove('dragging'); setTimeout(() => swallow = false, 60); };
+  const end = () => { if (drag && drag.moved) swallow = true; drag = null; plane.classList.remove('dragging'); planeTop.classList.remove('dragging'); setTimeout(() => swallow = false, 60); };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
   addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; } }, true);
 }
@@ -726,6 +741,7 @@ function layout() {
     lastKey = ''; vidPainted();
   }
   plane.style.transform = `translate(${x}px,${y}px)`;
+  planeTop.style.width = plane.style.width; planeTop.style.height = plane.style.height; planeTop.style.transform = plane.style.transform;
 }
 function setFocus(f) { if (f === wantF && focus === (narrow() ? f : .5)) return; wantF = f; focus = narrow() ? f : .5; layout(); }
 
