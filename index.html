@@ -580,6 +580,13 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
     <p class="explore">Keep scrolling ↓</p>
   </section>
 
+  <section id="chBack" class="ch col">
+    <span class="tg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z"/><circle cx="8" cy="6.5" r="1.8"/></svg><span id="bTag"></span></span>
+    <h2 id="bName"></h2>
+    <p class="lead">That's the whole building. Go back to the campus map and pick the next one.</p>
+    <div class="acts"><a class="cta" href="#map" data-go="map"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7.5 3.5 3 8l4.5 4.5"/></svg></i><span>Back to map</span></a></div>
+  </section>
+
   <section id="chEnd" class="ch col">
     <span class="tg or"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Apply</span>
     <h2 id="endH">Your place is here.</h2>
@@ -839,14 +846,14 @@ function hover(b) {
 let lastPtr = 'mouse';
 addEventListener('pointerdown', e => { lastPtr = e.pointerType; }, true);
 function pick(b) {
-  if (lastPtr === 'mouse' || selected === b) { jumpTo(b.film.a + .02); return; }
+  if (lastPtr === 'mouse' || selected === b) { openBuilding(b); return; }
   selected = b; hovered = null;
   BLOCKS.forEach(x => x.dot.classList.toggle('sel', x === b));
   showCard(b); setBtn(); paintHL();
 }
 function select(b) { pick(b); }
 function personalize() {}
-$('#cBtn').addEventListener('click', () => { const b = hovered || selected; jumpTo(b ? b.film.a + .02 : HERO + .02); });
+$('#cBtn').addEventListener('click', () => { const b = hovered || selected; if (b) openBuilding(b); else jumpTo(HERO + .02); });
 
 /* ---------- the film: one continuous drone flight, scrubbed by scroll ----------
    map -> building -> its stops inside -> back to the front -> next building ... -> back to the map.
@@ -854,11 +861,11 @@ $('#cBtn').addEventListener('click', () => { const b = hovered || selected; jump
 const p2 = n => String(n).padStart(2, '0');
 const CHAP = { L07_a: '#chArrive', L07_c: '#chInside', L06_a: '#chSchools', L09_a: '#chNumbers', L08_a: '#chGlobal', L12_a: '#chQuote' };
 const HERO = 1.1, CLIP_LEN = 1.05, HOLD = .6, HOLD_CH = 1.3, CUT = .45, END = 1.6;
-const FILM = []; let acc = 0;
+/* two films: the full tour (scroll from the map), or one building only (tap it on the map) */
+const FILM = [], CLIPS = [], CH = [];
+let acc = 0, TOTAL = 0, endSeg = null, scope = null, scopeIn = false;
 const add = o => { o.a = acc; acc += o.len; o.b = acc; o.i = FILM.length; FILM.push(o); return o; };
-add({ t: 'hero', len: HERO });
-add({ t: 'clip', n: 'ov_' + p2(BLOCKS[0].id), from: 'map', to: BLOCKS[0].stops[0].id, len: CLIP_LEN, z: BLOCKS[0] });
-BLOCKS.forEach((z, zi) => {
+function stopsOf(z) {
   z.stops.forEach((st, si) => {
     const ch = CHAP[st.id];
     const h = add({ t: 'hold', still: st.id, z, st, si, ch, len: ch ? HOLD_CH : HOLD });
@@ -866,49 +873,94 @@ BLOCKS.forEach((z, zi) => {
     const nx = z.stops[si + 1];
     if (nx) add({ t: 'clip', n: `in_${p2(z.id)}_${st.id.slice(-1)}${nx.id.slice(-1)}`, from: st.id, to: nx.id, len: CLIP_LEN, z });
   });
-  if (z.stops.length > 1) add({ t: 'cut', from: z.stops[z.stops.length - 1].id, to: z.stops[0].id, len: CUT, z });
-  const nz = BLOCKS[zi + 1];
-  if (nz) add({ t: 'clip', n: `ch_${p2(z.id)}_${p2(nz.id)}`, from: z.stops[0].id, to: nz.stops[0].id, len: CLIP_LEN, z: nz });
-  else add({ t: 'clip', n: 'ov_' + p2(z.id), rev: true, from: z.stops[0].id, to: 'map', len: CLIP_LEN, z: null });
-});
-const endSeg = add({ t: 'end', len: END });
-const TOTAL = acc;
-const CLIPS = FILM.filter(f => f.t === 'clip');
+}
+function buildFilm(z1) {
+  FILM.length = 0; acc = 0; scope = z1 || null; scopeIn = false;
+  add({ t: 'hero', len: HERO });
+  if (scope) {
+    add({ t: 'clip', n: 'ov_' + p2(scope.id), from: 'map', to: scope.stops[0].id, len: CLIP_LEN, z: scope });
+    stopsOf(scope);
+    const last = scope.stops[scope.stops.length - 1];
+    endSeg = add({ t: 'back', still: last.id, z: scope, len: END });
+  } else {
+    add({ t: 'clip', n: 'ov_' + p2(BLOCKS[0].id), from: 'map', to: BLOCKS[0].stops[0].id, len: CLIP_LEN, z: BLOCKS[0] });
+    BLOCKS.forEach((z, zi) => {
+      stopsOf(z);
+      if (z.stops.length > 1) add({ t: 'cut', from: z.stops[z.stops.length - 1].id, to: z.stops[0].id, len: CUT, z });
+      const nz = BLOCKS[zi + 1];
+      if (nz) add({ t: 'clip', n: `ch_${p2(z.id)}_${p2(nz.id)}`, from: z.stops[0].id, to: nz.stops[0].id, len: CLIP_LEN, z: nz });
+      else add({ t: 'clip', n: 'ov_' + p2(z.id), rev: true, from: z.stops[0].id, to: 'map', len: CLIP_LEN, z: null });
+    });
+    endSeg = add({ t: 'end', len: END });
+  }
+  TOTAL = acc;
+  CLIPS.length = 0; FILM.forEach(f => { if (f.t === 'clip') CLIPS.push(f); });
+  buildText();
+  if (marks) makeMarks();
+}
 
 /* text over the film: each stop's text fades in as the camera arrives and out as it leaves */
 const around = h => { const pv = FILM[h.i - 1], nx = FILM[h.i + 1]; return [h.a - (pv && pv.t === 'clip' ? pv.len * .3 : .12), h.b + (nx ? Math.min(nx.len * .25, .28) : .3)]; };
-const CH = [{ el: '#chHero', r: [0, HERO - .05], noIn: true }];
-FILM.filter(f => f.t === 'hold').forEach(h => CH.push(h.ch ? { el: h.ch, r: around(h), hold: h } : { el: '#stopTxt', r: around(h), hold: h, stop: true }));
-CH.push({ el: '#chEnd', r: [endSeg.a + .1, TOTAL + 1], noOut: true });
-CH.push({ el: '#sideEnd', r: [endSeg.a + .25, TOTAL + 1], noOut: true });
-CH.forEach(c => { c.node = $(c.el); c.v = -1; });
-CH.filter(c => c.hold && !c.stop).forEach(c => {
-  const w = document.createElement('p'); w.className = 'where';
-  const h = c.hold; w.textContent = h.st.school ? h.st.school + ' · ' + h.st.name : h.z.name;
-  c.node.prepend(w);
-});
-const fadeLen = c => Math.min((c.r[1] - c.r[0]) * .22, .35);
-const chOf = sel => CH.find(c => c.el === sel);
+function buildText() {
+  CH.forEach(c => { if (c.node && c.el !== '#stopTxt') { c.node.style.opacity = '0'; c.node.style.visibility = 'hidden'; c.node.style.pointerEvents = 'none'; } });
+  CH.length = 0;
+  CH.push({ el: '#chHero', r: [0, HERO - .05], noIn: true });
+  FILM.filter(f => f.t === 'hold').forEach(h => CH.push(h.ch ? { el: h.ch, r: around(h), hold: h } : { el: '#stopTxt', r: around(h), hold: h, stop: true }));
+  if (scope) CH.push({ el: '#chBack', r: [endSeg.a + .05, TOTAL + 1], noOut: true });
+  else { CH.push({ el: '#chEnd', r: [endSeg.a + .1, TOTAL + 1], noOut: true }); CH.push({ el: '#sideEnd', r: [endSeg.a + .25, TOTAL + 1], noOut: true }); }
+  CH.forEach(c => { c.node = $(c.el); c.v = -1; });
+  CH.filter(c => c.hold && !c.stop).forEach(c => {
+    let w = c.node.querySelector('.where'); if (!w) { w = document.createElement('p'); w.className = 'where'; c.node.prepend(w); }
+    const h = c.hold; w.textContent = h.st.school ? h.st.school + ' · ' + h.st.name : h.z.name;
+  });
+  if (scope) { $('#bTag').textContent = scope.short; $('#bName').textContent = scope.name; }
+  const on = (sel, f) => { const c = CH.find(x => x.el === sel); if (c) c.on = f; };
+  on('#chSchools', t => schools.forEach((li, j) => li.classList.toggle('lit', t > .06 + j * .11)));
+  on('#chNumbers', t => { const e = ease(clamp(t / .55)); nums.forEach(n => { const v = Math.round(n.to * e); if (v !== n.last) { n.s.textContent = v.toLocaleString('en-US'); n.last = v; } }); });
+  on('#chGlobal', t => rows.forEach((r, j) => r.classList.toggle('lit', t > .1 + j * .12)));
+}
 const schools = $$('#chSchools li');
-chOf('#chSchools').on = t => schools.forEach((li, j) => li.classList.toggle('lit', t > .06 + j * .11));
 const nums = $$('#chNumbers [data-to]').map(b => ({ to: +b.dataset.to, s: b.querySelector('span'), last: -1 }));
-chOf('#chNumbers').on = t => { const e = ease(clamp(t / .55)); nums.forEach(n => { const v = Math.round(n.to * e); if (v !== n.last) { n.s.textContent = v.toLocaleString('en-US'); n.last = v; } }); };
 const rows = $$('#chGlobal .row');
-chOf('#chGlobal').on = t => rows.forEach((r, j) => r.classList.toggle('lit', t > .1 + j * .12));
+const fadeLen = c => Math.min((c.r[1] - c.r[0]) * .22, .35);
+buildFilm(null);
 
-/* jumps (map pins, menu, timeline marks): a quick dip instead of racing through the whole film */
-function jumpTo(at) {
+function goMap() { jumpTo(0, () => { if (scope) { buildFilm(null); sizeTrack(); } }); }
+/* tap a building: its own short film. Rewind to the map, wait for the flight, then fly in on our own */
+let flyRaf = 0;
+async function openBuilding(z) {
+  cancelAnimationFrame(flyRaf);
+  if (scope !== z || P > .05) {
+    await new Promise(r => jumpTo(0, () => { buildFilm(z); sizeTrack(); r(); }));
+  }
+  selected = null; hovered = null; BLOCKS.forEach(x => x.dot.classList.remove('sel')); paintHL();
+  const n = CLIPS[0].n; fetchClip(n); queue();
+  loading.classList.add('show');
+  const tick2 = () => { const e = store.get(n); if (e && !e.done) { loadPct.textContent = Math.round(e.prog * 100) + '%'; requestAnimationFrame(tick2); } };
+  tick2();
+  await store.get(n).p; loading.classList.remove('show');
+  const y0 = scrollY, y1 = (z.film.a + .02) * unit, t0 = performance.now(), dur = reduce ? 0 : 2600;
+  const step = now => {
+    const k = dur ? clamp((now - t0) / dur) : 1, e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    scrollTo(0, y0 + (y1 - y0) * e);
+    if (k < 1) flyRaf = requestAnimationFrame(step);
+  };
+  flyRaf = requestAnimationFrame(step);
+  ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => cancelAnimationFrame(flyRaf), { once: true, passive: true }));
+}
+/* jumps (menu, timeline marks): a quick dip instead of racing through the whole film */
+function jumpTo(at, mid) {
   const stg = $('#stage');
-  if (reduce) { scrollTo(0, at * unit); T = P = readScroll(); render(); return; }
+  if (reduce) { if (mid) mid(); scrollTo(0, at * unit); T = P = readScroll(); render(); return; }
   stg.classList.add('jump'); ui.classList.add('jump');
-  setTimeout(() => { scrollTo(0, at * unit); T = P = readScroll(); queue(); render(); requestAnimationFrame(() => { stg.classList.remove('jump'); ui.classList.remove('jump'); }); }, 210);
+  setTimeout(() => { if (mid) mid(); scrollTo(0, at * unit); T = P = readScroll(); queue(); render(); requestAnimationFrame(() => { stg.classList.remove('jump'); ui.classList.remove('jump'); }); }, 210);
 }
 const ui = $('#ui');
 $$('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); const g = a.dataset.go;
-  if (g === 'map') return jumpTo(0);
-  if (g === 'end') return jumpTo(endSeg.a + .5);
-  const h = FILM.find(f => f.t === 'hold' && f.still === g); if (h) jumpTo(h.a + .02);
+  if (g === 'map') return goMap();
+  if (g === 'end') { if (scope) { cancelAnimationFrame(flyRaf); return jumpTo(0, () => { buildFilm(null); sizeTrack(); requestAnimationFrame(() => jumpTo(endSeg.a + .5)); }); } return jumpTo(endSeg.a + .5); }
+  const z = BLOCKS.find(b => b.stops.some(st => st.id === g)); if (z) openBuilding(z);
 }));
 
 /* clips: fetched whole (with progress) into blobs so seeking is instant; downloaded in film order from where you are */
@@ -982,7 +1034,7 @@ function paintFilm(it, t) {
     if (e && !e.done) loadPct.textContent = Math.round(e.prog * 100) + '%';
   } else {
     loading.classList.remove('show');
-    if (it.t === 'hold') setStills(it.still);
+    if (it.t === 'hold' || it.t === 'back') setStills(it.still);
     else if (it.t === 'cut') setStills(it.from, it.to, ease(t));
     else setStills('map');
     /* keep the next clip ready at its first frame */
@@ -1074,6 +1126,8 @@ function fillStop(h) {
 function render() {
   const it = FILM.find(x => P < x.b) || FILM[FILM.length - 1];
   const t = clamp((P - it.a) / it.len);
+  if (scope && P > HERO + .3) scopeIn = true;
+  if (scope && scopeIn && P < HERO * .4 && T < HERO * .4) { buildFilm(null); sizeTrack(); }
   if (it.t === 'hero') {
     film.classList.remove('on'); vids.forEach(v => v.classList.remove('on')); loading.classList.remove('show');
     live.show(t < .97);
@@ -1108,23 +1162,29 @@ function render() {
   stopNode.style.visibility = bestV > .002 ? 'visible' : 'hidden';
   stopNode.style.transform = best && !reduce ? `translate3d(0,${((1 - ease(best.i_)) * 30 - (1 - ease(best.o_)) * 30).toFixed(1)}px,0)` : '';
   /* rail + timeline: which building are we at */
-  const z = it.t === 'hero' ? 'map' : it.t === 'end' ? 'end' : it.t === 'clip' ? (t > .5 || !it.z ? (it.z || 'end') : (FILM[it.i - 1] && FILM[it.i - 1].z) || 'map') : it.z;
+  const z = it.t === 'hero' ? 'map' : it.t === 'end' ? 'end' : it.t === 'back' ? it.z : it.t === 'clip' ? (t > .5 || !it.z ? (it.z || 'end') : (FILM[it.i - 1] && FILM[it.i - 1].z) || 'map') : it.z;
   setRail(z);
-  const act = z === 'map' ? -1 : z === 'end' ? marks.length - 1 : z.i;
+  const act = scope ? (it.t === 'back' ? marks.length - 1 : it.t === 'hold' ? it.si : it.t === 'clip' && it.z === scope && it.from !== 'map' ? scope.stops.findIndex(st => st.id === (t > .5 ? it.to : it.from)) : -1) : z === 'map' ? -1 : z === 'end' ? marks.length - 1 : z.i;
   marks.forEach((m, j) => { m.el.classList.toggle('on', j === act); m.el.classList.toggle('done', j < act); });
 }
 
 /* ---------- light wave: a living line of light that fills as you scroll ---------- */
 const wv = $('#wv'), wctx = wv.getContext('2d'), marksBox = $('#marks');
-const MK = BLOCKS.map(b => ({ label: b.short, at: b.film.a + .02 })).concat([{ label: 'Apply', at: endSeg.a + .5 }]);
-const marks = MK.map((c, j) => {
-  const el = document.createElement('button');
-  el.className = 'mk'; el.setAttribute('aria-label', 'Go to ' + c.label);
-  el.innerHTML = `<span><em>${p2(j + 1)}</em><b>${c.label}</b></span><i></i>`;
-  el.addEventListener('click', () => jumpTo(c.at));
-  marksBox.append(el);
-  return { el, f: c.at / TOTAL };
-});
+var marks = [];
+function makeMarks() {
+  marks.forEach(m => m.el.remove());
+  const MK = scope ? scope.stops.map(st => ({ label: st.name, at: FILM.find(f => f.t === 'hold' && f.st === st).a + .02 })).concat([{ label: 'Map', map: true, at: 0 }])
+    : BLOCKS.map(b => ({ label: b.short, z: b, at: b.film.a + .02 })).concat([{ label: 'Apply', at: endSeg.a + .5 }]);
+  marks = MK.map((c, j) => {
+    const el = document.createElement('button');
+    el.className = 'mk'; el.setAttribute('aria-label', 'Go to ' + c.label);
+    el.innerHTML = `<span><em>${p2(j + 1)}</em><b>${c.label}</b></span><i></i>`;
+    el.addEventListener('click', () => c.map ? goMap() : c.z ? openBuilding(c.z) : jumpTo(c.at));
+    marksBox.append(el);
+    return { el, f: c.map ? 1 : c.at / TOTAL };
+  });
+}
+makeMarks();
 let WW = 0, WH = 0, wt = 0, amp = 6, lastWP = 0;
 function sizeWave() {
   const r = devicePixelRatio || 1; WW = wv.clientWidth; WH = wv.clientHeight;
