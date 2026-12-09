@@ -163,6 +163,15 @@ h1,h2,blockquote{font-weight:400;letter-spacing:-.025em;line-height:1.04;text-wr
 .btn.ghost{background:var(--paper);color:#8a8386;cursor:default}
 .btn.solid{background:var(--ink);color:#fff}
 .btn.solid:hover{background:var(--accent)}
+/* hero card as frosted glass over the map, not a white slab */
+#heroCard.wcard{color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(10,8,10,.25);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+#heroCard .k,#heroCard .stats dt{color:rgba(255,255,255,.66)}
+#heroCard .left{color:rgba(255,255,255,.85)}
+#heroCard hr{background:rgba(255,255,255,.22)}
+#heroCard .btn.ghost{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.18)}
+#heroCard .btn.solid{background:#fff;color:var(--ink)}
+#heroCard .btn.solid:hover{background:var(--yellow)}
 .btn svg{width:16px;height:16px}
 
 #chSchools ol{list-style:none;margin-top:26px;display:grid;gap:2px}
