@@ -1535,7 +1535,7 @@ window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loa
     }
     let ci = 0;
     const chord = () => {
-      if (on) {
+      if (on && ctx.state === 'running') {
         const t = ctx.currentTime + .05;
         CHORDS[ci].forEach((m, k) => voice(m, t + k * .6, 3.5, 4, 6, .028 - k * .003, (k - 2) * .25));
         ci = (ci + 1) % CHORDS.length;
@@ -1543,7 +1543,7 @@ window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loa
       timers.push(setTimeout(chord, 9000));
     };
     const bell = () => {
-      if (on) {
+      if (on && ctx.state === 'running') {
         const t = ctx.currentTime + .05, m = BELL[Math.random() * BELL.length | 0], pan = Math.random() * 1.2 - .6;
         voice(m, t, .02, 0, 3.8, .022, pan); voice(m + 12, t, .02, 0, 1.6, .006, pan);
       }
@@ -1553,7 +1553,7 @@ window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loa
   }
   function set(v) {
     on = v; btn.setAttribute('aria-pressed', v); label.textContent = v ? 'Sound on' : 'Sound off';
-    try { localStorage.setItem('cau-sound', v ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('cau-sound2', v ? '1' : '0'); } catch (e) {}
     if (v) {
       if (!ctx) build();
       ctx.resume(); const t = ctx.currentTime;
@@ -1564,11 +1564,22 @@ window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loa
     }
   }
   btn.addEventListener('click', () => set(!on));
-  /* a visitor who turned sound on last time gets it back on their first tap or key */
-  let saved = '0'; try { saved = localStorage.getItem('cau-sound') || '0'; } catch (e) {}
-  if (saved === '1') {
-    const first = e => { if (e.target.closest && e.target.closest('#snd')) return; removeEventListener('pointerdown', first); removeEventListener('keydown', first); if (!on) set(true); };
-    addEventListener('pointerdown', first); addEventListener('keydown', first);
+  /* sound is on by default (Ivan, 2026-12-12) unless the visitor switched it off before.
+     Browsers only let audio start after a tap, click or key, so the toggle shows "on" right away,
+     we try to start at once (works where the browser already allows it), and otherwise start on the first gesture. */
+  let saved = null; try { saved = localStorage.getItem('cau-sound2'); } catch (e) {}
+  if (saved !== '0') {
+    on = true; btn.setAttribute('aria-pressed', true); label.textContent = 'Sound on';
+    const EV = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'keydown', 'click'];
+    const done = () => EV.forEach(t => removeEventListener(t, kick, true));
+    const kick = e => {
+      if (e && e.target && e.target.closest && e.target.closest('#snd')) { done(); return; }
+      if (!on) { done(); return; }
+      if (!ctx) set(true); else ctx.resume();
+      if (ctx.state === 'running') done(); else ctx.resume().then(() => { if (ctx.state === 'running') done(); }).catch(() => {});
+    };
+    EV.forEach(t => addEventListener(t, kick, true));
+    try { set(true); if (ctx.state === 'running') done(); } catch (e) {}
   }
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
 })();
