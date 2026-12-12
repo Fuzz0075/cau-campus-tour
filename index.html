@@ -6,11 +6,101 @@
 <title>Central Asian University · Campus tour</title>
 <meta name="description" content="Scroll through the Central Asian University campus in Tashkent: six schools, eighteen programs, all taught in English.">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="media/stills/00_map_1920.jpg" media="(min-aspect-ratio: 1/1)">
-<link rel="preload" as="image" href="media/stills_p/00_map_1920.jpg" media="(max-aspect-ratio: 1/1)">
+<link rel="preload" as="font" type="font/woff2" href="media/fonts/figtree-400-latin.woff2" crossorigin>
+<style>/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(media/fonts/figtree-300-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(media/fonts/figtree-300-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(media/fonts/figtree-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(media/fonts/figtree-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(media/fonts/figtree-500-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(media/fonts/figtree-500-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(media/fonts/figtree-600-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(media/fonts/figtree-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(media/fonts/figtree-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(media/fonts/figtree-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<link rel="preload" as="image" href="media/stills/00_map_1920.webp" media="(min-aspect-ratio: 1/1) and (max-width: 1099px)">
+<link rel="preload" as="image" href="media/stills/00_map.webp" media="(min-aspect-ratio: 1/1) and (min-width: 1100px)">
+<link rel="preload" as="image" href="media/stills_p/00_map_1920.webp" media="(max-aspect-ratio: 1/1)">
 <style>
 /*
   VOICE   calm, architectural, unhurried (after floema.com)
@@ -315,8 +405,8 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 #pre{position:fixed;inset:0;z-index:100;background:#0a0909;overflow:hidden;transition:transform 1.2s cubic-bezier(.76,0,.24,1)}
 #pre.out{transform:translateY(-100%)}
 @media (max-aspect-ratio:1/1){#mapHint{display:none!important}}
-@media (max-aspect-ratio:1/1){#pre .ph{background-image:url("media/stills_p/00_map_1920.jpg")!important}}
-#pre .ph{position:absolute;inset:-8%;background:url("media/stills/00_map_1920.jpg") center/cover no-repeat;filter:blur(30px) brightness(.42) saturate(.85);transform:translate3d(var(--px,0),var(--py,0),0) scale(1.08);transition:opacity 1.6s ease;opacity:0;will-change:transform}
+@media (max-aspect-ratio:1/1){#pre .ph{background-image:url("media/stills_p/00_map_1920.webp")!important}}
+#pre .ph{position:absolute;inset:-8%;background:url("media/stills/00_map_1920.webp") center/cover no-repeat;filter:blur(30px) brightness(.42) saturate(.85);transform:translate3d(var(--px,0),var(--py,0),0) scale(1.08);transition:opacity 1.6s ease;opacity:0;will-change:transform}
 #pre .ph.on{opacity:1}
 #pre .lt{position:absolute;inset:0;background:radial-gradient(38vmax 38vmax at var(--lx,50%) var(--ly,45%),rgba(255,214,170,.20),rgba(255,214,170,0) 70%);mix-blend-mode:screen;pointer-events:none}
 #pre .vg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,rgba(10,9,9,0) 40%,rgba(10,9,9,.85) 100%),linear-gradient(180deg,rgba(10,9,9,.55),rgba(10,9,9,0) 25%,rgba(10,9,9,0) 70%,rgba(10,9,9,.7))}
@@ -328,7 +418,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 .pre-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .6s,transform 1.2s cubic-bezier(.76,0,.24,1)}
 #pre.out .pre-mid{opacity:0;transform:translate(-50%,calc(-50% + 60px))}
 /* full official logo (mark + Central Asian University), QS badge cropped off */
-.pre-logo{position:relative;width:clamp(220px,34vw,500px);aspect-ratio:1093/142;overflow:hidden;user-select:none}
+.pre-logo{position:relative;width:clamp(220px,34vw,500px);aspect-ratio:1541/197;overflow:hidden;user-select:none}
 .pre-logo img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 .pre-logo .o{opacity:.14}
 .pre-logo .f{position:absolute;inset:0;clip-path:inset(0 calc((1 - var(--p,0)) * 100%) 0 0)}
@@ -360,10 +450,10 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 @keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.spk .w1,.spk .w2{animation:none}}
 /* header logo: no divider line, about half the old size */
-.lg{display:block;position:relative;aspect-ratio:1093/142;overflow:hidden}
+.lg{display:block;position:relative;aspect-ratio:1541/197;overflow:hidden}
 .lg img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 .logo .lg{padding:0;border:0;height:17px}
-@media (max-width:1000px){.logo .lg{aspect-ratio:1093/142;height:14px}}
+@media (max-width:1000px){.logo .lg{aspect-ratio:1541/197;height:14px}}
 
 /* numbered dots on the campus blocks */
 #planeTop{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s var(--ease)}
@@ -444,11 +534,11 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 </style>
 </head>
 <body>
-<link rel="preload" as="image" href="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png">
+<link rel="preload" as="image" href="media/cau-logo-white.png">
 <div id="pre" aria-hidden="true">
   <div class="ph"></div><div class="lt"></div><div class="vg"></div><div class="gr"></div>
   <div class="pre-top"><div>Campus tour<b>Six schools, one campus</b></div><div>Location<b>Tashkent</b></div></div>
-  <div class="pre-mid"><div class="pre-logo"><img class="o" src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""><span class="f"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt=""></span></div></div>
+  <div class="pre-mid"><div class="pre-logo"><img class="o" src="media/cau-logo-white.png" alt=""><span class="f"><img src="media/cau-logo-white.png" alt=""></span></div></div>
   <div class="pre-bot"><div class="pre-bar"><i></i></div><span>Loading <b id="prePct">000</b></span></div>
 </div>
 <script>
@@ -475,7 +565,9 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
     pre.style.setProperty('--lx', (m.x * 100).toFixed(2) + '%'); pre.style.setProperty('--ly', (m.y * 100).toFixed(2) + '%');
     if (!reduce) { pre.style.setProperty('--px', ((.5 - m.x) * 40).toFixed(1) + 'px'); pre.style.setProperty('--py', ((.5 - m.y) * 30).toFixed(1) + 'px'); }
     target = Math.max(real, Math.min(.88, 1 - Math.exp(-el / 2.2)));
-    shown += (target - shown) * (reduce ? 1 : .07); if (target - shown < .002) shown = target;
+    /* time-based easing, so slow frame rates don't stretch the last few percent */
+    const dt = Math.min(.1, (now - (m.pt || now)) / 1000); m.pt = now;
+    shown += (target - shown) * (reduce ? 1 : 1 - Math.exp(-dt / (real >= 1 ? .12 : .25))); if (target - shown < .004) shown = target;
     pre.style.setProperty('--p', shown.toFixed(4)); pct.textContent = String(Math.round(shown * 100)).padStart(3, '0');
     if (real >= 1 && shown >= .999 && !finished) { finished = true; setTimeout(leave, reduce ? 0 : 350); }
     raf = requestAnimationFrame(frame);
@@ -514,7 +606,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 
 <div id="ui">
   <nav>
-    <a class="logo" href="#map" data-go="map" aria-label="Central Asian University, back to the campus map"><span class="lg"><img src="https://static.tildacdn.net/tila6164-3161-4637-b635-343334303665/66.png" alt="Central Asian University"></span></a>
+    <a class="logo" href="#map" data-go="map" aria-label="Central Asian University, back to the campus map"><span class="lg"><img src="media/cau-logo-white.png" alt="Central Asian University"></span></a>
     <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Background music"><svg class="spk" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5.5h3L9.5 2v12L5 10.5H2z" fill="currentColor"/><g class="x" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 5.5l5 5M18 5.5l-5 5"/></g><g class="w" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path class="w1" d="M12.5 5.6a3.2 3.2 0 0 1 0 4.8"/><path class="w2" d="M15.2 3.3a6.4 6.4 0 0 1 0 9.4"/></g></svg><span class="sl">Sound off</span></button>
     <div class="menu">
       <a class="np" href="#map" data-go="map">Map</a>
@@ -659,15 +751,14 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 
 <script>
 (() => {
-const H = u => 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(u) + '&w=2560&q=85';
-const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 /* portrait screens (phones held upright) get a separate 9:16 film: its own map, stills and clips, same names */
 const PORTRAIT = innerWidth < innerHeight;
 const AR = PORTRAIT ? 9 / 16 : 16 / 9, MW = PORTRAIT ? 1080 : 2000, MH = PORTRAIT ? 1920 : 1125;
-const AERIAL = PORTRAIT ? 'media/stills_p/00_map_1920.jpg' : innerWidth < 1100 ? 'media/stills/00_map_1920.jpg' : 'media/stills/00_map.jpg';
+const AERIAL = PORTRAIT ? 'media/stills_p/00_map_1920.webp' : innerWidth < 1100 ? 'media/stills/00_map_1920.webp' : 'media/stills/00_map.webp';
 /* the film: drone clips scrubbed by scroll (desktop 1600px, landscape phones 1280px, portrait 720x1280) */
-const VDIR = PORTRAIT ? 'media/v/p/' : innerWidth >= 1000 ? 'media/v/d/' : 'media/v/m/';
-const STILL = id => id === 'map' ? AERIAL : PORTRAIT ? `media/stills_p/${id}_1920.jpg` : `media/stills/${id}_1920.jpg`;
+const NET = navigator.connection || {}, SLOW = !!NET.saveData || /(^|-)(2g|3g)$/.test(NET.effectiveType || '');
+const VDIR = PORTRAIT ? 'media/v/p/' : innerWidth >= 1000 && !SLOW ? 'media/v/d/' : 'media/v/m/';
+const STILL = id => id === 'map' ? AERIAL : PORTRAIT ? `media/stills_p/${id}_1920.webp` : `media/stills/${id}_1920.webp`;
 /* turning the phone swaps between the two films, so reload into the other one */
 addEventListener('resize', () => { if ((innerWidth < innerHeight) !== PORTRAIT) location.reload(); });
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -1009,7 +1100,7 @@ $$('[data-go]').forEach(a => a.addEventListener('click', e => {
 
 /* clips: fetched whole (with progress) into blobs so seeking is instant; downloaded in film order from where you are */
 const store = new Map();
-const isPhone = VDIR.endsWith('/m/');
+const isPhone = !VDIR.endsWith('/d/'), AHEAD = 5;
 function fetchClip(n) {
   if (store.has(n)) return store.get(n).p;
   const e = { prog: 0, url: '', done: false };
@@ -1029,20 +1120,22 @@ function fetchClip(n) {
 }
 let busyDl = 0;
 function curClipIdx() { const i = CLIPS.findIndex(c => P < c.b); return i < 0 ? CLIPS.length - 1 : i; }
+/* stills: tiny next to the clips, fetched just ahead of the viewer, like the clips */
+const stillCache = new Map();
+const warmStill = id => { if (!stillCache.has(id)) { const im = new Image(); im.src = STILL(id); stillCache.set(id, im); } };
+var qStart = false;
 function queue() {
+  if (!qStart) return;
   const c = curClipIdx();
   const order = CLIPS.map((x, i) => [x, i >= c ? i - c : 60 + c - i]).sort((a, b) => a[1] - b[1]);
   for (const [x, d] of order) {
-    if (busyDl >= 2) break;
-    if (isPhone && d > 10) break;
-    if (!store.has(x.n)) fetchClip(x.n);
+    if (d > AHEAD && d !== 61) continue;
+    warmStill(x.from); warmStill(x.to);
+    if (busyDl < 2 && !store.has(x.n)) fetchClip(x.n);
   }
   /* phones: let go of clips far behind to keep memory low */
-  if (isPhone) CLIPS.forEach((x, i) => { const e = store.get(x.n); if (e && e.done && e.url.startsWith('blob:') && (i < c - 4 || i > c + 12) && !vids.some(v => v.key === x.n)) { URL.revokeObjectURL(e.url); store.delete(x.n); } });
+  if (isPhone) CLIPS.forEach((x, i) => { const e = store.get(x.n); if (e && e.done && e.url.startsWith('blob:') && (i < c - 4 || i > c + AHEAD + 3) && !vids.some(v => v.key === x.n)) { URL.revokeObjectURL(e.url); store.delete(x.n); } });
 }
-/* stills: tiny next to the clips, all of them come in the background */
-const stillCache = new Map();
-const warmStill = id => { if (!stillCache.has(id)) { const im = new Image(); im.src = STILL(id); stillCache.set(id, im); } };
 
 const fs = $$('#film .fs'), vids = $$('#film .fv');
 vids.forEach(v => { v.key = ''; v.ok = false; v.addEventListener('seeked', () => { v.ok = true; render(); }); v.addEventListener('loadedmetadata', () => render()); });
@@ -1163,7 +1256,7 @@ function tick() {
   if (P !== T) kick();
 }
 const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-let lastQ = -1;
+var lastQ = -1;
 addEventListener('scroll', () => { T = readScroll(); kick(); const q = curClipIdx(); if (q !== lastQ) { lastQ = q; queue(); } }, { passive: true });
 addEventListener('resize', () => {
   /* mobile URL bars change the height constantly: only re-measure on real resizes */
@@ -1190,6 +1283,8 @@ function fillStop(h) {
   sText.textContent = h.si === 0 ? h.z.lead : h.st.text;
 }
 function render() {
+  /* moving into another clip tops up the download window ahead */
+  const cq = curClipIdx(); if (cq !== lastQ) { lastQ = cq; queue(); }
   const it = FILM.find(x => P < x.b) || FILM[FILM.length - 1];
   const t = clamp((P - it.a) / it.len);
   if (scope && P > HERO + .3) scopeIn = true;
@@ -1387,13 +1482,13 @@ const PRE = window.PRE || { set() {}, onDone(cb) { cb(); } };
 PRE.onDone(ready);
 let mapOk = 0;
 still.decode().then(() => { mapOk = 1; }).catch(() => { mapOk = 1; });
-const FIRST = CLIPS.slice(0, 3).map(c => c.n);
-FIRST.forEach(fetchClip); queue();
+const FIRST = CLIPS.slice(0, 1).map(c => c.n);
+/* the first flight gets the whole connection; the window ahead starts filling once it is in */
+FIRST.forEach(fetchClip); Promise.all(FIRST.map(n => store.get(n).p)).then(() => { qStart = true; queue(); });
 (function pre() {
   const f = mapOk * .25 + FIRST.reduce((a, n) => a + (store.get(n) ? store.get(n).prog : 0), 0) / FIRST.length * .75;
   PRE.set(f);
   if (f < 1) setTimeout(pre, 120);
-  else { FILM.forEach(x => { if (x.t === 'hold') warmStill(x.still); }); }
 })();
 window.__film = () => FILM.filter(f => f.t === "hold").map(f => [f.still, +f.a.toFixed(2)]);
 window.__tour = () => ({ P, T, TOTAL, it: (FILM.find(x => P < x.b) || {}).t, loaded: [...store.values()].filter(e => e.done).length + '/' + CLIPS.length, vids: vids.map(v => v.key + ':' + v.readyState + ':' + (v.classList.contains('on') ? 'on' : '-')).join(' ') });
