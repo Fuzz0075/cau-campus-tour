@@ -200,6 +200,7 @@ nav{position:absolute;left:var(--pad);right:var(--pad);top:clamp(16px,2.2vw,26px
 .np{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;border-radius:12px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;transition:background .25s,color .25s}
 .np:hover{background:var(--yellow)}
 .np.hot{background:var(--accent);color:#fff;margin-left:10px}
+.np.site svg{width:14px;height:14px;flex:none}
 .np.hot:hover{background:#d9512d}
 
 /* rail: number, hairline across the screen, chapter name */
@@ -358,7 +359,9 @@ footer .cta.lt:hover i,footer .cta.lt:hover span{background:var(--yellow)}
 
 @media (max-width:1000px){
   :root{--col:var(--pad);--line:30%}
-  .menu .np:not(.hot):not([data-go="map"]){display:none}
+  .menu .np:not(.hot):not(.site):not([data-go="map"]){display:none}
+  .np.site{padding:0;width:38px;justify-content:center;margin-right:8px}.np.site span{display:none}
+
   .menu .np[data-go="map"]{margin-right:8px}
   .lg{aspect-ratio:376/142;height:26px}
   .np.hot{margin-left:0}
@@ -454,6 +457,14 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
 .lg img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 .logo .lg{padding:0;border:0;height:17px}
 @media (max-width:1000px){.logo .lg{aspect-ratio:1541/197;height:14px}}
+@media (max-width:480px){
+  nav{gap:8px}
+  .logo .lg{height:12px}
+  .menu .np{padding:0 10px;height:36px}
+  .menu .np.site{width:36px;padding:0;margin-right:6px}
+  .menu .np[data-go="map"]{margin-right:6px}
+  #snd{width:36px;height:36px}
+}
 
 /* numbered dots on the campus blocks */
 #planeTop{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s var(--ease)}
@@ -613,6 +624,7 @@ html.pre-lock,html.pre-lock body{overflow:hidden}
       <a class="np" href="#schools" data-go="L06_a">Schools</a>
       <a class="np" href="#campus" data-go="L07_a">Campus</a>
       <a class="np" href="#admissions" data-go="end">Admissions</a>
+      <a class="np site" href="https://www.centralasian.uz" target="_top" rel="noopener" aria-label="Main CAU website"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14V6l6-4 6 4v8"/><path d="M6 14v-4h4v4"/></svg><span>Main site</span></a>
       <a class="np hot" href="#apply" data-go="end">Apply ↗</a>
     </div>
   </nav>
