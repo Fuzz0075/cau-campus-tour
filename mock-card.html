@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Figtree;font-weight:300 700;src:url(media/fonts/figtree-400-latin.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:500;src:url(media/fonts/figtree-500-latin.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:300;src:url(media/fonts/figtree-300-latin.woff2) format('woff2')}
+body{margin:0;background:#f4f1ec;font-family:Figtree,system-ui,sans-serif;padding:48px 4vw}
+.lbl{font:600 12px/1 Figtree;letter-spacing:.18em;text-transform:uppercase;color:#8a8386;margin:0 0 14px}
+/* A: wide banner */
+.cauA{position:relative;display:block;overflow:hidden;border-radius:28px;aspect-ratio:21/9;min-height:420px;color:#fff;text-decoration:none;isolation:isolate}
+.cauA .bg{position:absolute;inset:0;background:url(media/stills/00_map_1920.webp) center/cover;transform:scale(1.04);transition:transform 1.6s cubic-bezier(.22,1,.36,1);z-index:-2}
+.cauA:hover .bg{transform:scale(1.09)}
+.cauA::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(20,16,18,.78) 0%,rgba(20,16,18,.35) 48%,rgba(20,16,18,0) 75%),linear-gradient(0deg,rgba(20,16,18,.5),transparent 45%)}
+.cauA .in{position:absolute;left:clamp(24px,4vw,56px);bottom:clamp(24px,4vw,52px);max-width:520px}
+.tag{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border-radius:10px;font-size:14px;font-weight:500;background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tag i{width:7px;height:7px;border-radius:50%;background:#F0623C;box-shadow:0 0 0 0 rgba(240,98,60,.6);animation:p 1.8s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px rgba(240,98,60,0)}100%{box-shadow:0 0 0 0 rgba(240,98,60,0)}}
+.cauA h2{font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 14px}
+.cauA p{font-size:17px;line-height:1.5;color:rgba(255,255,255,.86);margin:0 0 26px;max-width:420px}
+.go{display:inline-flex;align-items:center;gap:6px}
+.go b{height:52px;padding:0 22px;border-radius:14px;background:#fff;color:#1c181a;display:inline-flex;align-items:center;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.go s{width:52px;height:52px;border-radius:14px;background:#F0623C;display:grid;place-items:center;text-decoration:none;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cauA:hover .go s,.cauB:hover .go s{transform:rotate(-45deg)}
+.go svg{width:18px;height:18px}
+.meta{position:absolute;right:clamp(24px,4vw,52px);bottom:clamp(24px,4vw,52px);display:flex;gap:28px;text-align:right}
+.meta div{font-size:13px;color:rgba(255,255,255,.75)}.meta strong{display:block;font-size:36px;font-weight:300;letter-spacing:-.04em;color:#fff;line-height:1}
+/* B: glass card over a building */
+.cauB{position:relative;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;border-radius:28px;min-height:440px;color:#fff;text-decoration:none;isolation:isolate;background:#1c181a}
+.cauB .bg{position:absolute;inset:0;background:url(media/stills/L07_a_1920.webp) center/cover;z-index:-2;transition:transform 1.6s cubic-bezier(.22,1,.36,1)}
+.cauB:hover .bg{transform:scale(1.05)}
+.cauB::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(20,16,18,.45),transparent 60%)}
+.cauB .card{grid-column:2;align-self:center;margin:32px;padding:30px 30px 28px;border-radius:22px;background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.cauB h2{font-weight:400;font-size:clamp(28px,2.8vw,42px);line-height:1.05;letter-spacing:-.03em;margin:16px 0 12px}
+.cauB p{font-size:16px;line-height:1.5;color:rgba(255,255,255,.88);margin:0 0 22px}
+.cauB .row{display:flex;gap:18px;margin:0 0 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22)}
+.cauB .row div{font-size:12px;color:rgba(255,255,255,.72)}.cauB .row strong{display:block;font-size:24px;font-weight:300;color:#fff;letter-spacing:-.03em}
+.sp{height:56px}
+@media (max-width:700px){
+  body{padding:28px 16px}
+  .cauA{aspect-ratio:auto;min-height:560px}.cauA .bg{background-position:62% center}
+  .cauA::after{background:linear-gradient(0deg,rgba(20,16,18,.85) 0%,rgba(20,16,18,.3) 60%,rgba(20,16,18,0) 100%)}
+  .cauA .in{left:22px;right:22px;bottom:26px}.cauA p{font-size:15px}.meta{display:none}
+  .cauB{grid-template-columns:1fr;min-height:600px}.cauB .card{grid-column:1;align-self:end;margin:14px}
+}
+</style></head><body>
+<p class="lbl">Вариант A · широкий баннер</p>
+<a class="cauA" href="#"><span class="bg"></span>
+  <div class="in"><span class="tag"><i></i>Immersive campus tour</span>
+    <h2>Fly through the campus before you visit</h2>
+    <p>A scroll-driven drone flight through 12 places at CAU: labs, halls, the library and the lake.</p>
+    <span class="go"><b>Start the tour</b><s><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></s></span></div>
+  <div class="meta"><div><strong>12</strong>places</div><div><strong>3 min</strong>by scroll</div></div>
+</a>
+<div class="sp"></div>
+<p class="lbl">Вариант B · стеклянная карточка</p>
+<a class="cauB" href="#"><span class="bg"></span>
+  <div class="card"><span class="tag"><i></i>Immersive campus tour</span>
+    <h2>Want to see CAU from the inside?</h2>
+    <p>Take a drone flight through the campus. Just scroll: from the aerial map into classrooms, labs and halls.</p>
+    <div class="row"><div><strong>12</strong>places</div><div><strong>30+</strong>scenes</div><div><strong>3 min</strong>by scroll</div></div>
+    <span class="go"><b>Start the tour</b><s><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></s></span></div>
+</a>
+</body></html>
