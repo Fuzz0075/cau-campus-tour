@@ -1,0 +1,14 @@
+<!-- CAU Immersive Tour: paste into a Tilda T123 (HTML) block on the page /cau-immersive-tour -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c181a; }
+  #cau-tour { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; border: 0; z-index: 9999; background: #1c181a; display: block; }
+</style>
+<iframe id="cau-tour"
+  src="https://fuzz0075.github.io/cau-campus-tour/"
+  title="CAU Immersive Campus Tour"
+  allow="autoplay; fullscreen; accelerometer; gyroscope"
+  allowfullscreen></iframe>
+<script>
+  /* focus the tour so the mouse wheel and arrow keys scroll it right away */
+  document.getElementById('cau-tour').addEventListener('load', function () { try { this.focus(); } catch (e) {} });
+</script>
