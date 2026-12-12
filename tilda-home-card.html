@@ -1,0 +1,49 @@
+<!-- CAU: home page card that opens the campus tour. Paste into a T123 block. -->
+<style>
+@font-face{font-family:CauFig;font-weight:400;font-display:swap;src:url(https://fuzz0075.github.io/cau-campus-tour/media/fonts/figtree-400-latin.woff2) format('woff2')}
+@font-face{font-family:CauFig;font-weight:500;font-display:swap;src:url(https://fuzz0075.github.io/cau-campus-tour/media/fonts/figtree-500-latin.woff2) format('woff2')}
+@font-face{font-family:CauFig;font-weight:600;font-display:swap;src:url(https://fuzz0075.github.io/cau-campus-tour/media/fonts/figtree-600-latin.woff2) format('woff2')}
+@font-face{font-family:CauFig;font-weight:300;font-display:swap;src:url(https://fuzz0075.github.io/cau-campus-tour/media/fonts/figtree-300-latin.woff2) format('woff2')}
+.cauT-wrap{max-width:1360px;margin:0 auto;padding:40px 4vw;box-sizing:border-box}
+.cauT{position:relative;display:block;overflow:hidden;border-radius:28px;aspect-ratio:21/9;min-height:420px;color:#fff!important;text-decoration:none!important;isolation:isolate;font-family:CauFig,system-ui,-apple-system,sans-serif;background:#1c181a;-webkit-tap-highlight-color:transparent}
+.cauT *{box-sizing:border-box}
+.cauT .cauT-bg{position:absolute;inset:0;background:url(https://fuzz0075.github.io/cau-campus-tour/media/stills/00_map_1920.webp) center/cover;transform:scale(1.04);transition:transform 1.6s cubic-bezier(.22,1,.36,1);z-index:-2}
+.cauT::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(20,16,18,.78) 0%,rgba(20,16,18,.35) 48%,rgba(20,16,18,0) 75%),linear-gradient(0deg,rgba(20,16,18,.5),transparent 45%)}
+.cauT-in{position:absolute;left:clamp(24px,4vw,56px);bottom:clamp(24px,4vw,52px);max-width:520px}
+.cauT-tag{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border-radius:10px;font-size:14px;font-weight:500;background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cauT-tag i{width:7px;height:7px;border-radius:50%;background:#F0623C;animation:cauTp 1.8s infinite}
+@keyframes cauTp{0%{box-shadow:0 0 0 0 rgba(240,98,60,.6)}70%{box-shadow:0 0 0 8px rgba(240,98,60,0)}100%{box-shadow:0 0 0 0 rgba(240,98,60,0)}}
+.cauT h2{font-family:inherit;font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 14px;color:#fff}
+.cauT p{font-family:inherit;font-size:17px;line-height:1.5;color:rgba(255,255,255,.86);margin:0 0 26px;max-width:420px}
+.cauT-go{display:inline-flex;align-items:center;gap:6px}
+.cauT-go b{height:52px;padding:0 22px;border-radius:14px;background:#fff;color:#1c181a;display:inline-flex;align-items:center;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.cauT-go span{width:52px;height:52px;border-radius:14px;background:#F0623C;display:grid;place-items:center;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cauT-go svg{width:18px;height:18px}
+.cauT-meta{position:absolute;right:clamp(24px,4vw,52px);bottom:clamp(24px,4vw,52px);display:flex;gap:28px;text-align:right}
+.cauT-meta div{font-size:13px;color:rgba(255,255,255,.75)}
+.cauT-meta strong{display:block;font-size:36px;font-weight:300;letter-spacing:-.04em;color:#fff;line-height:1}
+@media (hover:hover){.cauT:hover .cauT-bg{transform:scale(1.09)}.cauT:hover .cauT-go span{transform:rotate(-45deg)}}
+.cauT:active .cauT-go b{transform:scale(.97)}
+@media (max-width:700px){
+  .cauT-wrap{padding:24px 16px}
+  .cauT{aspect-ratio:auto;min-height:560px;border-radius:24px}
+  .cauT .cauT-bg{background-position:62% center}
+  .cauT::after{background:linear-gradient(0deg,rgba(20,16,18,.85) 0%,rgba(20,16,18,.3) 60%,rgba(20,16,18,0) 100%)}
+  .cauT-in{left:22px;right:22px;bottom:26px}
+  .cauT p{font-size:15px}
+  .cauT-meta{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cauT-tag i{animation:none}.cauT .cauT-bg,.cauT-go span{transition:none}}
+</style>
+<div class="cauT-wrap">
+<a class="cauT" href="/cau-immersive-tour" aria-label="Start the CAU campus tour">
+  <span class="cauT-bg"></span>
+  <div class="cauT-in">
+    <span class="cauT-tag"><i></i>Immersive campus tour</span>
+    <h2>Fly through the campus before you visit</h2>
+    <p>A scroll-driven drone flight through 12 places at CAU: labs, halls, the library and the lake.</p>
+    <span class="cauT-go"><b>Start the tour</b><span><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span>
+  </div>
+  <div class="cauT-meta"><div><strong>12</strong>places</div><div><strong>3 min</strong>by scroll</div></div>
+</a>
+</div>
